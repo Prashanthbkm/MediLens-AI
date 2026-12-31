@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   Box,
   Typography,
@@ -42,15 +42,15 @@ const TooltipBox = ({ title, subtitle }) => (
     sx={{
       bgcolor: tokens.surface,
       border: `1px solid ${tokens.border}`,
-      borderRadius: 1.5,
+      borderRadius: 2,
       p: 1.25,
-      boxShadow: "0 4px 16px rgba(23,50,77,0.08)",
+      boxShadow: tokens.shadowSm,
     }}
   >
-    <Typography variant="body2" fontWeight={600} color={tokens.navy}>
+    <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.navy }}>
       {title}
     </Typography>
-    <Typography variant="caption" color="text.secondary">
+    <Typography variant="caption" sx={{ color: tokens.inkMuted }}>
       {subtitle}
     </Typography>
   </Box>
@@ -90,10 +90,10 @@ function ChartEmptyState({ message }) {
       }}
     >
       <Box>
-        <Typography fontWeight={600} color="text.secondary">
+        <Typography sx={{ fontWeight: 600, color: tokens.inkMuted }}>
           No chart data available
         </Typography>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
           {message}
         </Typography>
       </Box>
@@ -131,9 +131,10 @@ export default function ReportCharts({
 
     reports.forEach((report) => {
       const status = String(report.processingStatus || "").toUpperCase();
-      if (["COMPLETED", "PROCESSED"].includes(status)) counts.Completed++;
-      else if (status === "PROCESSING") counts.Processing++;
-      else if (status === "FAILED") counts.Failed++;
+      if (["COMPLETED", "PROCESSED", "EXTRACTED", "SUCCESS"].some((k) => status.includes(k)))
+        counts.Completed++;
+      else if (status.includes("PROCESS")) counts.Processing++;
+      else if (status.includes("FAIL") || status.includes("ERROR")) counts.Failed++;
       else counts.Pending++;
     });
 
@@ -144,13 +145,17 @@ export default function ReportCharts({
 
   if (loading) {
     return (
-      <Stack spacing={2.5} direction={{ xs: "column", lg: "row" }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" },
+          gap: 2.5,
+        }}
+      >
         {[1, 2].map((i) => (
-          <Box key={i} flex={1}>
-            <Skeleton variant="rounded" height={350} sx={{ borderRadius: 2 }} />
-          </Box>
+          <Skeleton key={i} variant="rounded" height={350} sx={{ borderRadius: 4 }} />
         ))}
-      </Stack>
+      </Box>
     );
   }
 
@@ -167,11 +172,11 @@ export default function ReportCharts({
       }}
     >
       {/* Result Distribution */}
-      <Surface>
-        <Typography variant="h6" fontWeight={600} color={tokens.navy}>
+      <Surface className="hover-lift" padding={3}>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: tokens.navy }}>
           Result distribution
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+        <Typography variant="body2" sx={{ color: tokens.inkMuted, mt: 0.25 }}>
           Classification of extracted test results
         </Typography>
 
@@ -192,7 +197,7 @@ export default function ReportCharts({
                     outerRadius={92}
                     paddingAngle={3}
                     stroke="none"
-                    animationDuration={500}
+                    animationDuration={650}
                   >
                     {resultData
                       .filter((i) => i.value > 0)
@@ -219,26 +224,40 @@ export default function ReportCharts({
                   pointerEvents: "none",
                 }}
               >
-                <Typography variant="h5" fontWeight={700} color={tokens.navy}>
+                <Typography
+                  variant="h5"
+                  className="tabular-nums"
+                  sx={{ fontWeight: 700, color: tokens.navy }}
+                >
                   {totalResults}
                 </Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
                   Total results
                 </Typography>
               </Box>
             </Box>
 
-            <Stack direction="row" justifyContent="space-around" spacing={1} sx={{ mt: 1 }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{
+                justifyContent: "space-around",
+                mt: 1.5,
+                pt: 1.5,
+                borderTop: `1px solid ${tokens.borderSubtle}`,
+              }}
+            >
               {resultData.map((item) => (
-                <Box key={item.name} textAlign="center">
+                <Box key={item.name} sx={{ textAlign: "center", flex: 1 }}>
                   <Typography
                     variant="h6"
-                    fontWeight={700}
-                    sx={{ color: RESULT_COLORS[item.name] }}
+                    className="tabular-nums"
+                    sx={{ fontWeight: 700, color: RESULT_COLORS[item.name] }}
                   >
                     {item.value}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
                     {item.name}
                   </Typography>
                 </Box>
@@ -249,11 +268,11 @@ export default function ReportCharts({
       </Surface>
 
       {/* Report Activity */}
-      <Surface>
-        <Typography variant="h6" fontWeight={600} color={tokens.navy}>
+      <Surface className="hover-lift" padding={3}>
+        <Typography variant="h6" sx={{ fontWeight: 700, color: tokens.navy }}>
           Report activity
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+        <Typography variant="body2" sx={{ color: tokens.inkMuted, mt: 0.25 }}>
           Processing status of recent reports
         </Typography>
 
@@ -291,9 +310,9 @@ export default function ReportCharts({
                   <Bar
                     dataKey="value"
                     name="Reports"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={55}
-                    animationDuration={500}
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={52}
+                    animationDuration={650}
                   >
                     {activityData.map((item) => (
                       <Cell key={item.name} fill={STATUS_COLORS[item.name]} />
@@ -305,8 +324,12 @@ export default function ReportCharts({
 
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ display: "block", textAlign: "center" }}
+              sx={{
+                color: tokens.inkSoft,
+                display: "block",
+                textAlign: "center",
+                mt: 0.5,
+              }}
             >
               {totalReports} recent report{totalReports === 1 ? "" : "s"} represented
             </Typography>

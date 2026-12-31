@@ -16,6 +16,9 @@ export default function Surface({
         display: "flex",
         flexDirection: "column",
         border: `1px solid ${tokens.border}`,
+        borderRadius: 4,
+        backgroundColor: tokens.surface,
+        boxShadow: tokens.shadowXs,
         ...sx,
       }}
       {...rest}
@@ -24,6 +27,8 @@ export default function Surface({
         sx={{
           p: padding,
           flexGrow: 1,
+          display: "flex",
+          flexDirection: "column",
           "&:last-child": { pb: padding },
           ...contentSx,
         }}
@@ -38,22 +43,39 @@ export function SectionHeader({ title, subtitle, action, sx }) {
   return (
     <Stack
       direction={{ xs: "column", sm: "row" }}
-      justifyContent="space-between"
-      alignItems={{ xs: "flex-start", sm: "center" }}
       spacing={1.5}
-      sx={{ mb: 2, ...sx }}
+      useFlexGap
+      sx={{
+        justifyContent: "space-between",
+        alignItems: { xs: "flex-start", sm: "center" },
+        mb: 2.25,
+        width: "100%",
+        ...sx,
+      }}
     >
-      <Box>
-        <Typography variant="h6" fontWeight={600} color={tokens.navy}>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight: 700,
+            color: tokens.navy,
+            letterSpacing: "-0.015em",
+            lineHeight: 1.25,
+          }}
+        >
           {title}
         </Typography>
         {subtitle && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 0.35, lineHeight: 1.5 }}
+          >
             {subtitle}
           </Typography>
         )}
       </Box>
-      {action}
+      {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
     </Stack>
   );
 }

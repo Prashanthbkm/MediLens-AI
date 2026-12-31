@@ -364,7 +364,7 @@ export default function ExtractionReview() {
           justifyContent: "center",
         }}
       >
-        <Stack spacing={2} alignItems="center">
+        <Stack spacing={2} sx={{ alignItems: "center" }}>
           <CircularProgress size={28} sx={{ color: tokens.teal }} />
           <Typography color="text.secondary">
             Loading extraction review…
@@ -400,15 +400,22 @@ export default function ExtractionReview() {
           {/* Header row */}
           <Stack
             direction={{ xs: "column", sm: "row" }}
-            justifyContent="space-between"
-            alignItems={{ xs: "flex-start", sm: "center" }}
             spacing={2}
+            useFlexGap
+            sx={{
+              justifyContent: "space-between",
+              alignItems: { xs: "flex-start", sm: "center" },
+              width: "100%",
+            }}
           >
             <Box>
-              <Typography variant="h4" color={tokens.navy}>
+              <Typography
+                variant="h4"
+                sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+              >
                 Extraction review
               </Typography>
-              <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+              <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
                 Review the medical values extracted from your uploaded report.
               </Typography>
             </Box>
@@ -441,7 +448,7 @@ export default function ExtractionReview() {
 
         {/* Report identity card */}
         <Surface>
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 44,
@@ -476,18 +483,18 @@ export default function ExtractionReview() {
         {/* Status summary KPIs */}
         <Grid container spacing={2}>
           {statusSummary.map((item, idx) => (
-            <Grid item xs={6} sm={4} md={2} key={item.label}>
+            <Grid size={{ xs: 6, sm: 4, md: 2 }} key={item.label}>
               <Box
                 className="stagger-item"
                 style={{ "--i": idx }}
                 sx={{ height: "100%" }}
               >
-                <Surface padding={2}>
+                <Surface padding={2} className="hover-lift" sx={{ borderRadius: 3 }}>
                   <Stack
                     direction="row"
-                    alignItems="center"
                     spacing={1}
-                    sx={{ mb: 1 }}
+                    useFlexGap
+                    sx={{ alignItems: "center", mb: 1 }}
                   >
                     <Box
                       sx={{
@@ -495,12 +502,12 @@ export default function ExtractionReview() {
                         height: 8,
                         borderRadius: "50%",
                         backgroundColor: item.color,
+                        flexShrink: 0,
                       }}
                     />
                     <Typography
                       variant="caption"
-                      color="text.secondary"
-                      fontWeight={500}
+                      sx={{ color: tokens.inkMuted, fontWeight: 500 }}
                     >
                       {item.label}
                     </Typography>
@@ -508,8 +515,8 @@ export default function ExtractionReview() {
 
                   <Typography
                     variant="h5"
-                    fontWeight={700}
-                    sx={{ color: item.color === tokens.navy ? tokens.navy : item.color }}
+                    className="tabular-nums"
+                    sx={{ fontWeight: 700, color: item.color === tokens.navy ? tokens.navyDeep : item.color }}
                   >
                     {item.value}
                   </Typography>
@@ -530,16 +537,17 @@ export default function ExtractionReview() {
                 placeholder="Search test name…"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <Box sx={{ color: tokens.inkFaint, mr: 1, display: "flex" }}>
-                      <Search size={16} />
-                    </Box>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <Box sx={{ color: tokens.inkFaint, mr: 1, display: "flex" }}>
+                        <Search size={16} />
+                      </Box>
+                    ),
+                  },
                 }}
                 sx={{
                   width: { xs: "100%", sm: 260 },
-                  "& .MuiOutlinedInput-root": { borderRadius: 2 },
                 }}
               />
             }
@@ -589,7 +597,7 @@ export default function ExtractionReview() {
                         />
 
                         <Grid container spacing={2}>
-                          <Grid item xs={12} sm={4}>
+                          <Grid size={{ xs: 12, sm: 4 }}>
                             <TextField
                               label="Result value"
                               fullWidth
@@ -603,7 +611,7 @@ export default function ExtractionReview() {
                             />
                           </Grid>
 
-                          <Grid item xs={12} sm={4}>
+                          <Grid size={{ xs: 12, sm: 4 }}>
                             <TextField
                               label="Unit"
                               fullWidth
@@ -614,7 +622,7 @@ export default function ExtractionReview() {
                             />
                           </Grid>
 
-                          <Grid item xs={12} sm={4}>
+                          <Grid size={{ xs: 12, sm: 4 }}>
                             <TextField
                               label="Reference range"
                               fullWidth
@@ -659,12 +667,12 @@ export default function ExtractionReview() {
                       <Stack spacing={2}>
                         <Stack
                           direction="row"
-                          justifyContent="space-between"
-                          alignItems="flex-start"
                           spacing={2}
+                          useFlexGap
+                          sx={{ justifyContent: "space-between", alignItems: "flex-start", width: "100%" }}
                         >
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography fontWeight={600} color={tokens.navy}>
+                            <Typography sx={{ fontWeight: 600, color: tokens.navy }}>
                               {getResultName(item)}
                             </Typography>
 
@@ -684,39 +692,40 @@ export default function ExtractionReview() {
                             label={flag.replace("_", " ")}
                             color={getFlagColor(flag)}
                             variant="outlined"
+                            sx={{ flexShrink: 0 }}
                           />
                         </Stack>
 
                         <Grid container spacing={2}>
-                          <Grid item xs={6} sm={3}>
+                          <Grid size={{ xs: 6, sm: 3 }}>
                             <Typography variant="caption" color="text.secondary">
                               Result value
                             </Typography>
-                            <Typography fontWeight={600} sx={{ color: tokens.ink }}>
+                            <Typography className="tabular-nums" sx={{ fontWeight: 600, color: tokens.ink }}>
                               {getResultValue(item) || "Not available"}{" "}
                               {getResultUnit(item)}
                             </Typography>
                           </Grid>
 
-                          <Grid item xs={6} sm={3}>
+                          <Grid size={{ xs: 6, sm: 3 }}>
                             <Typography variant="caption" color="text.secondary">
                               Reference range
                             </Typography>
-                            <Typography fontWeight={500} sx={{ color: tokens.ink }}>
+                            <Typography sx={{ fontWeight: 500, color: tokens.ink }}>
                               {getReferenceRange(item)}
                             </Typography>
                           </Grid>
 
-                          <Grid item xs={6} sm={3}>
+                          <Grid size={{ xs: 6, sm: 3 }}>
                             <Typography variant="caption" color="text.secondary">
                               Confidence
                             </Typography>
-                            <Typography fontWeight={500} sx={{ color: tokens.ink }}>
+                            <Typography sx={{ fontWeight: 500, color: tokens.ink }}>
                               {getConfidence(item) ?? "Not provided"}
                             </Typography>
                           </Grid>
 
-                          <Grid item xs={6} sm={3}>
+                          <Grid size={{ xs: 6, sm: 3 }}>
                             <Typography variant="caption" color="text.secondary">
                               Review status
                             </Typography>

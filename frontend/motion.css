@@ -1,15 +1,249 @@
 /* ================================================================
-   MediLens AI — Motion primitives
-   Calm, restrained transitions. Respect prefers-reduced-motion.
+   MediLens AI — Luxury Clinical Motion System
+   Calm, fluid, hardware-accelerated choreography.
+   Strictly honors prefers-reduced-motion.
    ================================================================ */
 
-/* ---------- Page reveal ---------- */
-/* Wrap page content in <div className="page-reveal">…</div> */
-.page-reveal {
-  animation: pageFade 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* ---------- Utility numeric clarity ---------- */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes pageFade {
+/* ---------- Page reveal ---------- */
+.page-reveal {
+  animation: mlPageFade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mlPageFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Hero entrance choreography ---------- */
+.hero-enter {
+  animation: mlHeroRise 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0) * 90ms);
+}
+
+@keyframes mlHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ---------- Staggered reveal for cards / rows ---------- */
+.stagger-item {
+  animation: mlStaggerFade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@keyframes mlStaggerFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Scroll reveal (paired with useScrollReveal) ---------- */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--d, 0) * 80ms);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Subtle ambient float (hero preview) ---------- */
+.float-gentle {
+  animation: mlFloatGentle 7s ease-in-out infinite;
+}
+
+@keyframes mlFloatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- Ambient aurora drift (very subtle clinical navy/teal) ---------- */
+.aurora-drift {
+  animation: mlAuroraDrift 18s ease-in-out infinite alternate;
+}
+
+.aurora-drift-slow {
+  animation: mlAuroraDriftAlt 24s ease-in-out infinite alternate;
+}
+
+@keyframes mlAuroraDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(32px, -24px, 0) scale(1.06);
+  }
+}
+
+@keyframes mlAuroraDriftAlt {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-28px, 20px, 0) scale(1.08);
+  }
+}
+
+/* ---------- Card hover elevation + subtle luminous border ---------- */
+.hover-lift {
+  position: relative;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px -14px rgba(11, 31, 51, 0.13), 0 4px 12px rgba(15, 138, 131, 0.08);
+  border-color: rgba(15, 138, 131, 0.38) !important;
+}
+
+/* ---------- Specular sheen sweep for luxury primary CTAs ---------- */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  transform: translateX(260%) skewX(-18deg);
+}
+
+/* ---------- Spinner animation (fixes Dashboard refresh icon) ---------- */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+/* ---------- Live status beacon pulse ---------- */
+.status-pulse {
+  position: relative;
+}
+
+.status-pulse::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.32;
+  animation: mlPulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes mlPulseRing {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* ---------- AI typing indicator dots ---------- */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0F8A83;
+  animation: mlTypingBounce 1.3s ease-in-out infinite;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes mlTypingBounce {
+  0%, 80%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Tab panel switch fade ---------- */
+.panel-swap {
+  animation: mlPanelSwap 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mlPanelSwap {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -20,40 +254,36 @@
   }
 }
 
-/* ---------- Staggered reveal for KPI cards / list rows ---------- */
-/* Apply .stagger-item with inline `--i` index: <div style={{ "--i": 0 }} /> */
-.stagger-item {
-  animation: staggerFade 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+/* ---------- Shimmer for luxury loading skeletons ---------- */
+.MuiSkeleton-root {
+  background-color: #E8F0F4 !important;
 }
 
-@keyframes staggerFade {
+/* ---------- Subtle gold hairline accent ---------- */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 150, 90, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+/* ---------- Smooth bar growth in preview card ---------- */
+.range-fill {
+  transform-origin: left center;
+  animation: mlRangeFill 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0) * 110ms + 300ms);
+}
+
+@keyframes mlRangeFill {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    transform: scaleX(0);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: scaleX(1);
   }
-}
-
-/* ---------- Hover lift (cards) ---------- */
-.hover-lift {
-  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
-              box-shadow 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
-              border-color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  will-change: transform;
-}
-
-.hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(23, 50, 77, 0.08);
-}
-
-/* ---------- Skeleton shimmer (overrides MUI's default) ---------- */
-.MuiSkeleton-root {
-  background-color: #EAF2F7 !important;
 }
 
 /* ---------- Reduced motion ---------- */
@@ -67,11 +297,23 @@
     scroll-behavior: auto !important;
   }
 
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .page-reveal,
+  .hero-enter,
   .stagger-item,
+  .float-gentle,
+  .aurora-drift,
+  .aurora-drift-slow,
+  .range-fill,
+  .panel-swap,
   .hover-lift {
     animation: none !important;
     transform: none !important;
     transition: none !important;
+    filter: none !important;
   }
 }

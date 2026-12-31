@@ -22,7 +22,7 @@ export default function SourceEvidence({ sources = [] }) {
   if (!hasSources) {
     return (
       <Surface>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center" }}>
           <FileSearch size={19} color={tokens.inkSoft} />
           <Typography fontWeight={600} color={tokens.navy}>
             Source evidence
@@ -43,7 +43,7 @@ export default function SourceEvidence({ sources = [] }) {
   // ---- Populated state ----
   return (
     <Surface>
-      <Stack direction="row" alignItems="center" spacing={1}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center" }}>
         <FileSearch size={19} color={tokens.info} />
 
         <Typography variant="h6" fontWeight={600} color={tokens.navy}>
@@ -82,8 +82,8 @@ export default function SourceEvidence({ sources = [] }) {
               <Stack
                 direction="row"
                 spacing={1}
-                alignItems="center"
-                sx={{ mb: 1 }}
+                useFlexGap
+                sx={{ alignItems: "center", mb: 1 }}
               >
                 <FileText size={16} color={tokens.inkSoft} />
 
@@ -111,7 +111,8 @@ export default function SourceEvidence({ sources = [] }) {
                 <Stack
                   direction="row"
                   spacing={1}
-                  alignItems="flex-start"
+                  useFlexGap
+                  sx={{ alignItems: "flex-start" }}
                 >
                   <Quote
                     size={16}

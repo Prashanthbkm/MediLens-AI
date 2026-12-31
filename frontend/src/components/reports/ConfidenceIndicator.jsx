@@ -43,11 +43,13 @@ export default function ConfidenceIndicator({
   return (
     <Box sx={{ width: "100%" }}>
       <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={1}
-        gap={1}
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 1,
+          gap: 1,
+        }}
       >
         <Typography
           fontWeight={600}

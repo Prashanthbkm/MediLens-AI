@@ -34,7 +34,7 @@ import { tokens } from "/theme";
 function SettingsSection({ icon: Icon, title, description, children }) {
   return (
     <Surface sx={{ mb: 3 }}>
-      <Stack direction="row" spacing={1.25} alignItems="center">
+      <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "center" }}>
         <Box
           sx={{
             width: 32,
@@ -114,10 +114,13 @@ export default function Settings() {
     >
       {/* Header */}
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" color={tokens.navy}>
+        <Typography
+          variant="h4"
+          sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+        >
           Settings
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+        <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
           View your account information and MediLens preferences.
         </Typography>
       </Box>
@@ -130,9 +133,9 @@ export default function Settings() {
       >
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          alignItems={{ xs: "flex-start", sm: "center" }}
           spacing={3}
-          sx={{ mb: 3 }}
+          useFlexGap
+          sx={{ alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
         >
           <Avatar
             sx={{
@@ -164,7 +167,7 @@ export default function Settings() {
         </Stack>
 
         <Stack spacing={2}>
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center" }}>
             <UserRound size={18} color={tokens.inkSoft} />
             <Box>
               <Typography variant="caption" color="text.secondary">
@@ -176,7 +179,7 @@ export default function Settings() {
             </Box>
           </Stack>
 
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center" }}>
             <Mail size={18} color={tokens.inkSoft} />
             <Box>
               <Typography variant="caption" color="text.secondary">
@@ -196,7 +199,7 @@ export default function Settings() {
         title="Security"
         description="How your account and data are protected."
       >
-        <Stack direction="row" spacing={1.5} alignItems="flex-start">
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "flex-start" }}>
           <LockKeyhole size={20} color={tokens.inkSoft} />
           <Box>
             <Typography fontWeight={600} color={tokens.ink}>
@@ -222,7 +225,7 @@ export default function Settings() {
         description="How MediLens stores and removes your information."
       >
         <Stack spacing={1.75}>
-          <Stack direction="row" spacing={1.25} alignItems="flex-start">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "flex-start" }}>
             <Box
               sx={{
                 width: 6,
@@ -243,7 +246,7 @@ export default function Settings() {
             </Typography>
           </Stack>
 
-          <Stack direction="row" spacing={1.25} alignItems="flex-start">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "flex-start" }}>
             <Box
               sx={{
                 width: 6,
@@ -264,7 +267,7 @@ export default function Settings() {
             </Typography>
           </Stack>
 
-          <Stack direction="row" spacing={1.25} alignItems="flex-start">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "flex-start" }}>
             <Box
               sx={{
                 width: 6,
@@ -344,29 +347,29 @@ export default function Settings() {
         </Typography>
 
         <Stack spacing={1.25}>
-          <Stack direction="row" justifyContent="space-between">
-            <Typography color="text.secondary" variant="body2">
+          <Stack direction="row" spacing={2} useFlexGap sx={{ justifyContent: "space-between" }}>
+            <Typography sx={{ color: tokens.inkMuted }} variant="body2">
               Application
             </Typography>
-            <Typography fontWeight={600} variant="body2" color={tokens.ink}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.ink }}>
               MediLens AI
             </Typography>
           </Stack>
 
-          <Stack direction="row" justifyContent="space-between">
-            <Typography color="text.secondary" variant="body2">
+          <Stack direction="row" spacing={2} useFlexGap sx={{ justifyContent: "space-between" }}>
+            <Typography sx={{ color: tokens.inkMuted }} variant="body2">
               Version
             </Typography>
-            <Typography fontWeight={600} variant="body2" color={tokens.ink}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.ink }}>
               1.0.0
             </Typography>
           </Stack>
 
-          <Stack direction="row" justifyContent="space-between">
-            <Typography color="text.secondary" variant="body2">
+          <Stack direction="row" spacing={2} useFlexGap sx={{ justifyContent: "space-between" }}>
+            <Typography sx={{ color: tokens.inkMuted }} variant="body2">
               Language support
             </Typography>
-            <Typography fontWeight={600} variant="body2" color={tokens.ink}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.ink }}>
               English
             </Typography>
           </Stack>
@@ -400,7 +403,7 @@ export default function Settings() {
         fullWidth
       >
         <DialogTitle>
-          <Stack direction="row" spacing={1.25} alignItems="center">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 32,

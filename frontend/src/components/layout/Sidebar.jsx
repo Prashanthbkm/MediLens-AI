@@ -19,17 +19,18 @@ import {
   Settings,
   HeartPulse,
   Bot,
-  Clock, // Added Clock
+  Clock,
 } from "lucide-react";
 
+import BrandMark from "../common/BrandMark";
 import { tokens } from "/theme";
 
-export const DRAWER_WIDTH = 260;
+export const DRAWER_WIDTH = tokens.sidebarWidth;
 
 const navItems = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { label: "Upload Report", path: "/upload", icon: UploadCloud },
-  { label: "Processing", path: "/processing", icon: Clock }, // Added Processing
+  { label: "Processing", path: "/processing", icon: Clock },
   { label: "My Reports", path: "/reports", icon: FileText },
   { label: "Ask AI", path: "/chat", icon: Bot },
   { label: "Trends", path: "/trends", icon: TrendingUp },
@@ -50,65 +51,30 @@ export default function Sidebar({ isDesktop, open, onClose }) {
           width: DRAWER_WIDTH,
           boxSizing: "border-box",
           border: "none",
-          backgroundColor: tokens.navy,
+          background: `linear-gradient(180deg, ${tokens.navyDeep} 0%, ${tokens.navy} 65%, #0D2D42 100%)`,
           color: "#FFFFFF",
-          backgroundImage: `radial-gradient(circle at 20% 0%, rgba(22,140,134,0.10), transparent 55%)`,
+          backgroundImage: `radial-gradient(circle at 12% 4%, rgba(20,163,155,0.18), transparent 45%), linear-gradient(180deg, ${tokens.navyDeep} 0%, ${tokens.navy} 100%)`,
+          borderRight: "1px solid rgba(255,255,255,0.06)",
         },
       }}
     >
       <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
         {/* Brand */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1.5,
-            px: 3,
-            py: 2.75,
-          }}
-        >
-          <Box
-            sx={{
-              width: 42,
-              height: 42,
-              borderRadius: 2,
-              backgroundColor: tokens.teal,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              boxShadow: "0 4px 14px rgba(22,140,134,0.35)",
-            }}
-          >
-            <HeartPulse size={24} color="#FFFFFF" />
-          </Box>
-
-          <Box>
-            <Typography
-              variant="h6"
-              sx={{ color: "#FFFFFF", fontWeight: 700, lineHeight: 1.2 }}
-            >
-              MediLens
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{ color: "rgba(255,255,255,0.6)" }}
-            >
-              Healthcare Intelligence
-            </Typography>
-          </Box>
+        <Box sx={{ px: 2.5, py: 2.5 }}>
+          <BrandMark to="/dashboard" inverted subtitle="Healthcare Intelligence" compact />
         </Box>
 
-        <Divider sx={{ borderColor: "rgba(255,255,255,0.10)" }} />
+        <Box className="gold-rule" sx={{ mx: 2.5, opacity: 0.45 }} />
 
         {/* Section label */}
-        <Box sx={{ px: 2, pt: 3 }}>
+        <Box sx={{ px: 2.5, pt: 3, pb: 0.5 }}>
           <Typography
             variant="overline"
             sx={{
-              color: "rgba(255,255,255,0.45)",
-              px: 1.5,
-              letterSpacing: 1.5,
-              fontSize: 11,
+              color: "rgba(255,255,255,0.42)",
+              px: 1,
+              letterSpacing: "0.14em",
+              fontSize: 10.5,
             }}
           >
             Workspace
@@ -116,7 +82,7 @@ export default function Sidebar({ isDesktop, open, onClose }) {
         </Box>
 
         {/* Navigation */}
-        <List sx={{ px: 1.5, pt: 1 }}>
+        <List sx={{ px: 1.5, pt: 0.5 }}>
           {navItems.map((item) => {
             const Icon = item.icon;
 
@@ -125,43 +91,49 @@ export default function Sidebar({ isDesktop, open, onClose }) {
                 key={item.path}
                 component={NavLink}
                 to={item.path}
-                end={item.path === "/dashboard" || item.path === "/reports" || item.path === "/chat" || item.path === "/processing"}
+                end={
+                  item.path === "/dashboard" ||
+                  item.path === "/reports" ||
+                  item.path === "/chat" ||
+                  item.path === "/processing"
+                }
                 onClick={onClose}
                 sx={{
-                  borderRadius: 2,
+                  borderRadius: 2.5,
                   mb: 0.5,
-                  minHeight: 46,
+                  minHeight: 44,
                   px: 1.5,
-                  color: "rgba(255,255,255,0.72)",
-                  transition:
-                    "background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease",
+                  color: "rgba(255,255,255,0.7)",
+                  transition: `background-color ${tokens.motionFast}ms ease, color ${tokens.motionFast}ms ease, transform ${tokens.motionFast}ms ${tokens.easeLuxury}`,
 
                   "&.active": {
-                    backgroundColor: "rgba(22,140,134,0.16)",
+                    background: "linear-gradient(90deg, rgba(20,163,155,0.22) 0%, rgba(20,163,155,0.06) 100%)",
                     color: "#FFFFFF",
-                    boxShadow: `inset 3px 0 0 ${tokens.teal}`,
-                    "& .MuiListItemIcon-root": { color: tokens.teal },
+                    boxShadow: `inset 3px 0 0 ${tokens.tealBright}`,
+                    "& .MuiListItemIcon-root": { color: tokens.tealBright },
+                    "& .MuiTypography-root": { fontWeight: 600 },
                   },
 
                   "&:hover": {
-                    backgroundColor: "rgba(255,255,255,0.07)",
+                    backgroundColor: "rgba(255,255,255,0.06)",
                     color: "#FFFFFF",
+                    transform: "translateX(2px)",
                   },
                 }}
               >
                 <ListItemIcon
                   sx={{
                     color: "inherit",
-                    minWidth: 38,
-                    transition: "color 0.15s ease",
+                    minWidth: 36,
+                    transition: `color ${tokens.motionFast}ms ease`,
                   }}
                 >
-                  <Icon size={19} />
+                  <Icon size={18} />
                 </ListItemIcon>
 
                 <ListItemText
                   primary={
-                    <Typography sx={{ fontSize: 14, fontWeight: 500 }}>
+                    <Typography sx={{ fontSize: 13.75, fontWeight: 500 }}>
                       {item.label}
                     </Typography>
                   }
@@ -173,21 +145,33 @@ export default function Sidebar({ isDesktop, open, onClose }) {
 
         <Box sx={{ flexGrow: 1 }} />
 
-        {/* Info card */}
+        {/* Refined info card */}
         <Box
           sx={{
             mx: 2,
             mb: 2,
-            p: 2,
-            borderRadius: 2,
-            backgroundColor: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            p: 2.25,
+            borderRadius: 3,
+            background: "linear-gradient(155deg, rgba(20,163,155,0.12) 0%, rgba(255,255,255,0.04) 100%)",
+            border: "1px solid rgba(184,150,90,0.2)",
           }}
         >
-          <HeartPulse size={20} color={tokens.teal} />
+          <Box
+            sx={{
+              width: 32,
+              height: 32,
+              borderRadius: 2,
+              bgcolor: "rgba(20,163,155,0.18)",
+              color: tokens.tealBright,
+              display: "grid",
+              placeItems: "center",
+            }}
+          >
+            <HeartPulse size={17} />
+          </Box>
 
           <Typography
-            sx={{ mt: 1, color: "#FFFFFF", fontWeight: 600 }}
+            sx={{ mt: 1.25, color: "#FFFFFF", fontWeight: 600 }}
             variant="body2"
           >
             Your health, simplified
@@ -198,28 +182,26 @@ export default function Sidebar({ isDesktop, open, onClose }) {
             sx={{
               display: "block",
               mt: 0.5,
-              color: "rgba(255,255,255,0.6)",
+              color: "rgba(255,255,255,0.62)",
               lineHeight: 1.55,
             }}
           >
-            Understand your medical reports with MediLens AI.
+            Educational insights grounded in your uploaded lab reports.
           </Typography>
         </Box>
 
-        <Divider sx={{ borderColor: "rgba(255,255,255,0.10)" }} />
+        <Divider sx={{ borderColor: "rgba(255,255,255,0.08)" }} />
 
-        {/* Disclaimer */}
-        <Box sx={{ p: 2.5 }}>
+        <Box sx={{ px: 2.5, py: 2 }}>
           <Typography
             variant="caption"
             sx={{
-              color: "rgba(255,255,255,0.45)",
+              color: "rgba(255,255,255,0.46)",
               lineHeight: 1.6,
               fontSize: 11,
             }}
           >
-            Educational use only. Not a substitute for professional medical
-            advice.
+            Educational use only. Not a substitute for professional medical advice.
           </Typography>
         </Box>
       </Box>

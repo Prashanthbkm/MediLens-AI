@@ -218,10 +218,13 @@ export default function ProcessingView() {
     return (
       <Box className="page-reveal" sx={{ maxWidth: tokens.contentMax, mx: "auto", width: "100%" }}>
         <Box sx={{ mb: 3 }}>
-          <Typography variant="h4" color={tokens.navy}>
+          <Typography
+            variant="h4"
+            sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+          >
             Processing Queue
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
             Track reports that are currently uploading, processing, or require attention.
           </Typography>
         </Box>
@@ -229,9 +232,9 @@ export default function ProcessingView() {
         <Surface padding={0} contentSx={{ p: 0 }} sx={{ overflow: "hidden" }}>
           <Stack
             direction="row"
-            alignItems="center"
             spacing={1.5}
-            sx={{ px: 2.5, py: 2, borderBottom: `1px solid ${tokens.border}` }}
+            useFlexGap
+            sx={{ alignItems: "center", px: 2.5, py: 2, borderBottom: `1px solid ${tokens.border}` }}
           >
             <Box
               sx={{
@@ -291,11 +294,13 @@ export default function ProcessingView() {
                   <Stack
                     key={r.id}
                     direction={{ xs: "column", sm: "row" }}
-                    justifyContent="space-between"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
                     spacing={2}
+                    useFlexGap
                     sx={{
+                      justifyContent: "space-between",
+                      alignItems: { xs: "flex-start", sm: "center" },
                       p: 2.5,
+                      width: "100%",
                       transition: "background-color 0.15s ease",
                       "&:hover": { bgcolor: tokens.bg },
                     }}
@@ -325,7 +330,7 @@ export default function ProcessingView() {
                       </Box>
                     </Box>
 
-                    <Stack direction="row" spacing={2} alignItems="center">
+                    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "center" }}>
                       <Chip
                         size="small"
                         label={r.processingStatus || "PENDING"}
@@ -373,10 +378,13 @@ export default function ProcessingView() {
         >
           Back to queue
         </Button>
-        <Typography variant="h4" color={tokens.navy}>
+        <Typography
+          variant="h4"
+          sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+        >
           Report processing
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+        <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
           MediLens AI is preparing your medical report for review.
         </Typography>
       </Box>
@@ -389,7 +397,7 @@ export default function ProcessingView() {
 
       {/* Report identity */}
       <Surface padding={2.5} sx={{ mb: 3 }}>
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "center" }}>
           <Box
             sx={{
               width: 44,
@@ -520,7 +528,8 @@ export default function ProcessingView() {
                 key={stage.id}
                 direction="row"
                 spacing={2}
-                alignItems="flex-start"
+                useFlexGap
+                sx={{ alignItems: "flex-start" }}
               >
                 <Box sx={{ pt: 0.25, display: "flex" }}>
                   {stageState === "completed" ? (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   AppBar,
@@ -12,9 +13,10 @@ import {
   Divider,
   ListItemIcon,
   Tooltip,
+  Stack,
 } from "@mui/material";
 
-import { Menu as MenuIcon, LogOut } from "lucide-react";
+import { Menu as MenuIcon, LogOut, Settings } from "lucide-react";
 import { tokens } from "/theme";
 
 function getInitials(name = "") {
@@ -23,7 +25,7 @@ function getInitials(name = "") {
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map((part) => part[0].toUpperCase())
+      .map((part) => part[0]?.toUpperCase())
       .join("") || "U"
   );
 }
@@ -34,6 +36,7 @@ export default function Topbar({
   onMenuClick,
   onLogout,
 }) {
+  const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
 
   const handleMenuClose = () => setAnchorEl(null);
@@ -48,13 +51,21 @@ export default function Topbar({
       position="sticky"
       elevation={0}
       sx={{
-        backgroundColor: "rgba(255,255,255,0.92)",
-        backdropFilter: "saturate(180%) blur(8px)",
+        backgroundColor: "rgba(255,255,255,0.88)",
+        backdropFilter: "saturate(180%) blur(12px)",
         color: tokens.ink,
-        borderBottom: `1px solid ${tokens.border}`,
+        borderBottom: `1px solid ${tokens.borderSubtle}`,
       }}
     >
-      <Toolbar sx={{ minHeight: "68px !important", gap: 2 }}>
+      <Toolbar
+        sx={{
+          minHeight: "68px !important",
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+          px: { xs: 2, sm: 3, md: 4 },
+        }}
+      >
         {showMenuButton && (
           <IconButton
             edge="start"
@@ -66,15 +77,23 @@ export default function Topbar({
           </IconButton>
         )}
 
-        <Box sx={{ flexGrow: 1 }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexGrow: 1, alignItems: "center" }}>
+          <Box
+            sx={{
+              width: 7,
+              height: 7,
+              borderRadius: "50%",
+              bgcolor: tokens.teal,
+              display: { xs: "none", sm: "block" },
+            }}
+          />
           <Typography
             variant="body2"
-            color="text.secondary"
-            fontWeight={500}
+            sx={{ color: tokens.inkMuted, fontWeight: 500, letterSpacing: "0.01em" }}
           >
             MediLens Workspace
           </Typography>
-        </Box>
+        </Stack>
 
         <Box
           sx={{
@@ -88,30 +107,31 @@ export default function Topbar({
             sx={{
               fontWeight: 600,
               color: tokens.navy,
-              lineHeight: 1.3,
+              lineHeight: 1.25,
             }}
           >
             {user?.fullName || "Account"}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
             {user?.email || "Personal Account"}
           </Typography>
         </Box>
 
-        <Tooltip title="Account settings">
+        <Tooltip title="Account menu">
           <IconButton
             onClick={(event) => setAnchorEl(event.currentTarget)}
             aria-label="Open account menu"
-            sx={{ p: 0.5 }}
+            sx={{ p: 0.4 }}
           >
             <Avatar
               sx={{
                 width: 38,
                 height: 38,
-                backgroundColor: tokens.teal,
+                background: `linear-gradient(135deg, ${tokens.tealBright}, ${tokens.tealDark})`,
                 color: "#FFFFFF",
-                fontSize: 14,
+                fontSize: 13.5,
                 fontWeight: 700,
+                boxShadow: "0 4px 12px rgba(15,138,131,0.28)",
               }}
             >
               {getInitials(user?.fullName)}
@@ -125,35 +145,49 @@ export default function Topbar({
           onClose={handleMenuClose}
           anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
           transformOrigin={{ vertical: "top", horizontal: "right" }}
-          PaperProps={{
-            sx: {
-              mt: 1,
-              minWidth: 220,
-              border: `1px solid ${tokens.border}`,
-              boxShadow: "0 6px 24px rgba(23,50,77,0.08)",
+          slotProps={{
+            paper: {
+              sx: {
+                mt: 1,
+                minWidth: 224,
+                borderRadius: 3,
+                border: `1px solid ${tokens.border}`,
+                boxShadow: tokens.shadowMd,
+              },
             },
           }}
         >
           <Box sx={{ px: 2, py: 1.25 }}>
-            <Typography
-              variant="body2"
-              fontWeight={600}
-              color={tokens.navy}
-            >
+            <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.navy }}>
               {user?.fullName || "Account"}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
               {user?.email || ""}
             </Typography>
           </Box>
 
           <Divider />
 
-          <MenuItem onClick={handleLogout} sx={{ py: 1, gap: 1.25 }}>
-            <ListItemIcon sx={{ minWidth: 0 }}>
-              <LogOut size={17} />
+          <MenuItem
+            onClick={() => {
+              handleMenuClose();
+              navigate("/settings");
+            }}
+            sx={{ py: 1, gap: 1.25 }}
+          >
+            <ListItemIcon sx={{ minWidth: 0, color: tokens.inkMuted }}>
+              <Settings size={16} />
             </ListItemIcon>
-            <Typography variant="body2" fontWeight={500}>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              Settings
+            </Typography>
+          </MenuItem>
+
+          <MenuItem onClick={handleLogout} sx={{ py: 1, gap: 1.25, color: tokens.abnormal }}>
+            <ListItemIcon sx={{ minWidth: 0, color: tokens.abnormal }}>
+              <LogOut size={16} />
+            </ListItemIcon>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
               Log out
             </Typography>
           </MenuItem>

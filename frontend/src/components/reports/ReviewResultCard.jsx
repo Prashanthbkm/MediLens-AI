@@ -72,43 +72,44 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
   return (
     <Surface
       padding={2.5}
+      className="hover-lift"
       sx={{
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        minHeight: 250,
+        minHeight: 255,
+        borderRadius: 3.5,
       }}
     >
       {/* Header */}
       <Stack
         direction="row"
-        justifyContent="space-between"
-        alignItems="flex-start"
         spacing={1}
+        useFlexGap
+        sx={{ justifyContent: "space-between", alignItems: "flex-start", width: "100%" }}
       >
         <Box sx={{ minWidth: 0 }}>
           <Typography
-            fontWeight={600}
             variant="subtitle1"
-            color={tokens.navy}
             noWrap
             title={testName}
+            sx={{ fontWeight: 700, color: tokens.navyDeep }}
           >
             {testName}
           </Typography>
 
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
             Medical test result
           </Typography>
         </Box>
 
         <Chip
-          icon={<StatusIcon size={14} />}
+          icon={<StatusIcon size={13} />}
           label={resultFlag || "Unclassified"}
           color={statusColor}
           size="small"
           variant="outlined"
-          sx={criticalChipSx}
+          sx={{ flexShrink: 0, ...criticalChipSx }}
         />
       </Stack>
 
@@ -116,14 +117,15 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
 
       {/* Value */}
       <Box sx={{ mb: 2 }}>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
           Result value
         </Typography>
 
         <Typography
           variant="h5"
-          fontWeight={700}
+          className="tabular-nums"
           sx={{
+            fontWeight: 700,
             color: valueColor,
             lineHeight: 1.2,
             mt: 0.5,
@@ -136,14 +138,13 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
 
       {/* Reference range */}
       <Box sx={{ mb: "auto" }}>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
           Reference range
         </Typography>
 
         <Typography
-          fontWeight={500}
           variant="body2"
-          sx={{ color: tokens.ink, mt: 0.5 }}
+          sx={{ fontWeight: 500, color: tokens.ink, mt: 0.5 }}
         >
           {referenceRange || "—"}
         </Typography>
@@ -161,9 +162,9 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
       <Divider sx={{ my: 2 }} />
       <Stack
         direction="row"
-        justifyContent="space-between"
-        alignItems="center"
         spacing={1}
+        useFlexGap
+        sx={{ justifyContent: "space-between", alignItems: "center", width: "100%" }}
       >
         {/* LEFT SIDE: Reviewed Chip or Explain Button */}
         <Box>
@@ -182,10 +183,10 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
                 startIcon={<Info size={14} />}
                 onClick={() => onExplain(result)}
                 sx={{
-                  color: tokens.teal,
+                  color: tokens.tealDark,
                   bgcolor: tokens.tealTint,
                   "&:hover": {
-                    bgcolor: "rgba(22,140,134,0.15)",
+                    bgcolor: "rgba(15,138,131,0.16)",
                   },
                 }}
               >
@@ -206,7 +207,7 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
               color: tokens.navy,
               "&:hover": {
                 borderColor: tokens.teal,
-                color: tokens.teal,
+                color: tokens.tealDark,
                 bgcolor: "transparent",
               },
             }}

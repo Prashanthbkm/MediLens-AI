@@ -5,25 +5,24 @@ import {
   Alert,
   Box,
   Button,
-  Container,
   IconButton,
   InputAdornment,
   TextField,
   Typography,
   Divider,
   CircularProgress,
+  Stack,
 } from "@mui/material";
 
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { HeartPulse } from "lucide-react";
+import { ArrowLeft, CheckCircle2, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
 
-import Surface from "../components/common/Surface";
+import BrandMark from "../components/common/BrandMark";
 import { useAuth } from "../context/AuthContext";
 import { tokens } from "/theme";
 
-// Custom Google Icon Component
 const GoogleIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
     <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
     <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
@@ -40,10 +39,13 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState(
+    () => location.state?.message || ""
+  );
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
 
-  // Handle token from Google OAuth Redirect
+  // Handle token from Google OAuth redirect
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const token = params.get("token");
@@ -60,9 +62,18 @@ export default function Login() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+    setSuccessMessage("");
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!password) {
+      setError("Please enter your password.");
       return;
     }
 
@@ -82,73 +93,218 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = "http://localhost:8080/oauth2/authorization/google";
+    const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
+    const backendOrigin = apiBase.replace(/\/api\/?$/, "");
+    window.location.href = `${backendOrigin}/oauth2/authorization/google`;
   };
 
   return (
     <Box
-      className="page-reveal"
       sx={{
         minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: `radial-gradient(circle at 80% 10%, ${tokens.tealTint} 0%, transparent 45%),
-                     linear-gradient(135deg, ${tokens.bg} 0%, ${tokens.bgSubtle} 100%)`,
-        py: 4,
-        px: 2,
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", lg: "1.05fr 1fr" },
+        bgcolor: tokens.bg,
       }}
     >
-      <Container maxWidth="sm">
-        {/* Brand */}
-        <Box sx={{ textAlign: "center", mb: 3 }}>
+      {/* Left luxury brand panel (desktop) */}
+      <Box
+        sx={{
+          display: { xs: "none", lg: "flex" },
+          flexDirection: "column",
+          justifyContent: "space-between",
+          p: 6,
+          position: "relative",
+          overflow: "hidden",
+          background: `linear-gradient(155deg, ${tokens.navyDeep} 0%, ${tokens.navy} 60%, #0D3A46 100%)`,
+          color: "#FFFFFF",
+        }}
+      >
+        <Box
+          className="aurora-drift"
+          sx={{
+            position: "absolute",
+            top: "-15%",
+            right: "-15%",
+            width: 460,
+            height: 460,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(20,163,155,0.22) 0%, transparent 68%)",
+            pointerEvents: "none",
+          }}
+        />
+        <Box
+          className="aurora-drift-slow"
+          sx={{
+            position: "absolute",
+            bottom: "-18%",
+            left: "-10%",
+            width: 380,
+            height: 380,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(184,150,90,0.14) 0%, transparent 68%)",
+            pointerEvents: "none",
+          }}
+        />
+
+        <Box sx={{ position: "relative", zIndex: 1 }}>
+          <BrandMark to="/" inverted subtitle="Medical report intelligence" />
+        </Box>
+
+        <Box sx={{ position: "relative", zIndex: 1, maxWidth: 460 }}>
           <Box
             sx={{
               display: "inline-flex",
               alignItems: "center",
-              justifyContent: "center",
-              width: 54,
-              height: 54,
-              borderRadius: 2.5,
-              backgroundColor: tokens.teal,
-              color: "#FFFFFF",
-              mb: 1.5,
-              boxShadow: "0 6px 20px rgba(22,140,134,0.28)",
+              gap: 1,
+              px: 1.5,
+              py: 0.5,
+              mb: 3,
+              borderRadius: 999,
+              bgcolor: "rgba(20,163,155,0.16)",
+              border: "1px solid rgba(20,163,155,0.32)",
+              color: "#7CE0D8",
+              fontSize: "0.75rem",
+              fontWeight: 600,
             }}
           >
-            <HeartPulse size={28} />
+            <Sparkles size={13} /> Private Clinical Workspace
           </Box>
 
-          <Typography variant="h5" color={tokens.navy} fontWeight={700}>
-            MediLens
-            <Box component="span" sx={{ color: tokens.teal }}>
-              AI
-            </Box>
+          <Typography
+            sx={{
+              fontFamily: tokens.fontDisplay,
+              fontSize: 42,
+              fontWeight: 600,
+              lineHeight: 1.12,
+              letterSpacing: "-0.025em",
+              color: "#FFFFFF",
+            }}
+          >
+            Clarity and confidence for every lab report.
           </Typography>
 
-          <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>
-            Your medical reports, made easier to understand.
+          <Typography sx={{ mt: 2.5, color: "rgba(255,255,255,0.7)", lineHeight: 1.75 }}>
+            Sign in to upload PDF reports, inspect extracted values, review
+            reference ranges, and explore report-grounded AI insights.
           </Typography>
+
+          <Box className="gold-rule" sx={{ my: 4 }} />
+
+          <Stack spacing={2}>
+            {[
+              { icon: ShieldCheck, text: "Protected JWT & Google OAuth 2.0 sessions" },
+              { icon: CheckCircle2, text: "Deterministic medical range classification" },
+              { icon: LockKeyhole, text: "Educational focus — strictly private to you" },
+            ].map(({ icon: Icon, text }) => (
+              <Stack key={text} direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center" }}>
+                <Box
+                  sx={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 1.5,
+                    bgcolor: "rgba(255,255,255,0.08)",
+                    border: "1px solid rgba(255,255,255,0.12)",
+                    color: tokens.tealBright,
+                    display: "grid",
+                    placeItems: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon size={15} />
+                </Box>
+                <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.82)" }}>
+                  {text}
+                </Typography>
+              </Stack>
+            ))}
+          </Stack>
         </Box>
 
-        {/* Card */}
-        <Surface padding={0} contentSx={{ p: 0 }}>
-          <Box sx={{ p: { xs: 3, sm: 4.5 } }}>
-            
+        <Typography variant="caption" sx={{ position: "relative", zIndex: 1, color: "rgba(255,255,255,0.48)" }}>
+          © {new Date().getFullYear()} MediLens AI · Educational use only
+        </Typography>
+      </Box>
+
+      {/* Right form panel */}
+      <Box
+        component="main"
+        className="page-reveal"
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          p: { xs: 2.5, sm: 4, md: 6 },
+          position: "relative",
+          background: {
+            xs: `radial-gradient(circle at 80% 10%, ${tokens.tealTint} 0%, transparent 45%), ${tokens.bg}`,
+            lg: tokens.surface,
+          },
+        }}
+      >
+        <Box sx={{ width: "100%", maxWidth: 440 }}>
+          <Box sx={{ mb: { xs: 3, lg: 3.5 } }}>
+            <Button
+              component={RouterLink}
+              to="/"
+              size="small"
+              startIcon={<ArrowLeft size={15} />}
+              sx={{
+                color: tokens.inkMuted,
+                mb: { xs: 2.5, lg: 2 },
+                px: 1,
+                "&:hover": { bgcolor: tokens.bg, color: tokens.navy },
+              }}
+            >
+              Back to home
+            </Button>
+
+            <Box sx={{ display: { xs: "block", lg: "none" }, mb: 2 }}>
+              <BrandMark to="/" subtitle="Medical report intelligence" />
+            </Box>
+          </Box>
+
+          <Box
+            sx={{
+              p: { xs: 3, sm: 4 },
+              borderRadius: 4,
+              bgcolor: tokens.surface,
+              border: { xs: `1px solid ${tokens.border}`, lg: "none" },
+              boxShadow: { xs: tokens.shadowMd, lg: "none" },
+            }}
+          >
             {oauthLoading ? (
-              <Box sx={{ py: 4, textAlign: "center" }}>
-                <CircularProgress size={24} sx={{ color: tokens.teal, mb: 2 }} />
-                <Typography color="text.secondary">Completing Google Sign In...</Typography>
+              <Box sx={{ py: 6, textAlign: "center" }}>
+                <CircularProgress size={28} sx={{ color: tokens.teal, mb: 2 }} />
+                <Typography sx={{ color: tokens.inkMuted, fontWeight: 500 }}>
+                  Completing Google Sign In…
+                </Typography>
               </Box>
             ) : (
               <>
-                <Typography variant="h5" fontWeight={700} color={tokens.navy}>
+                <Typography
+                  component="h1"
+                  sx={{
+                    fontFamily: tokens.fontDisplay,
+                    fontSize: { xs: 28, sm: 32 },
+                    fontWeight: 600,
+                    color: tokens.navyDeep,
+                    letterSpacing: "-0.02em",
+                  }}
+                >
                   Welcome back
                 </Typography>
 
-                <Typography color="text.secondary" sx={{ mt: 0.5, mb: 3 }}>
-                  Sign in to access your medical dashboard.
+                <Typography sx={{ color: tokens.inkMuted, mt: 0.75, mb: 3 }}>
+                  Sign in to access your medical report workspace.
                 </Typography>
+
+                {successMessage && (
+                  <Alert severity="success" sx={{ mb: 2.5 }}>
+                    {successMessage}
+                  </Alert>
+                )}
 
                 {error && (
                   <Alert severity="error" sx={{ mb: 2.5 }}>
@@ -156,8 +312,8 @@ export default function Login() {
                   </Alert>
                 )}
 
-                <Box component="form" onSubmit={handleSubmit}>
-                  <Typography variant="body2" fontWeight={600} color={tokens.ink} sx={{ mb: 0.75 }}>
+                <Box component="form" onSubmit={handleSubmit} noValidate>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.ink, mb: 0.75 }}>
                     Email address
                   </Typography>
                   <TextField
@@ -167,11 +323,10 @@ export default function Login() {
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     autoComplete="email"
-                    required
-                    sx={{ mb: 2.5 }}
+                    sx={{ mb: 2.25 }}
                   />
 
-                  <Typography variant="body2" fontWeight={600} color={tokens.ink} sx={{ mb: 0.75 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.ink, mb: 0.75 }}>
                     Password
                   </Typography>
                   <TextField
@@ -181,7 +336,6 @@ export default function Login() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     autoComplete="current-password"
-                    required
                     sx={{ mb: 3 }}
                     slotProps={{
                       input: {
@@ -208,6 +362,7 @@ export default function Login() {
                     variant="contained"
                     color="secondary"
                     size="large"
+                    className="btn-sheen"
                     disabled={loading}
                     sx={{ py: 1.35 }}
                   >
@@ -216,35 +371,42 @@ export default function Login() {
                 </Box>
 
                 <Divider sx={{ my: 3 }}>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: tokens.inkSoft, px: 1 }}>
                     OR
                   </Typography>
                 </Divider>
 
-                {/* Google Login Button - Moved to Bottom */}
                 <Button
                   variant="outlined"
                   fullWidth
                   size="large"
                   onClick={handleGoogleLogin}
                   startIcon={<GoogleIcon />}
-                  sx={{ 
-                    py: 1.2, 
+                  sx={{
+                    py: 1.25,
                     borderColor: tokens.border,
                     color: tokens.navy,
                     bgcolor: "#FFFFFF",
-                    "&:hover": { borderColor: tokens.teal, bgcolor: tokens.bg }
+                    "&:hover": { borderColor: tokens.teal, bgcolor: tokens.bg },
                   }}
                 >
                   Sign in with Google
                 </Button>
 
-                <Typography textAlign="center" sx={{ mt: 3 }} variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  sx={{ textAlign: "center", mt: 3, color: tokens.inkMuted }}
+                >
                   Don't have an account?{" "}
                   <Box
                     component={RouterLink}
                     to="/register"
-                    sx={{ color: tokens.teal, fontWeight: 600, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
+                    sx={{
+                      color: tokens.teal,
+                      fontWeight: 600,
+                      textDecoration: "none",
+                      "&:hover": { textDecoration: "underline" },
+                    }}
                   >
                     Create account
                   </Box>
@@ -252,12 +414,21 @@ export default function Login() {
               </>
             )}
           </Box>
-        </Surface>
 
-        <Typography textAlign="center" color="text.secondary" variant="caption" sx={{ display: "block", mt: 3 }}>
-          MediLens AI · Educational use only. Not a substitute for professional medical advice.
-        </Typography>
-      </Container>
+          <Typography
+            variant="caption"
+            sx={{
+              display: "block",
+              textAlign: "center",
+              color: tokens.inkSoft,
+              mt: 3,
+              lineHeight: 1.6,
+            }}
+          >
+            MediLens AI · Educational use only. Not a substitute for professional medical advice.
+          </Typography>
+        </Box>
+      </Box>
     </Box>
   );
 }

@@ -84,23 +84,23 @@ export default function FeedbackDialog({ open, onClose }) {
       onClose={handleClose}
       fullWidth
       maxWidth="sm"
-      PaperProps={{
-        sx: { borderRadius: 2.5 },
+      slotProps={{
+        paper: { sx: { borderRadius: 3.5 } },
       }}
     >
-      {/* ---------- Title ---------- */}
       <DialogTitle sx={{ pb: 1.5 }}>
         <Stack
           direction="row"
-          justifyContent="space-between"
-          alignItems="center"
+          spacing={1.5}
+          useFlexGap
+          sx={{ justifyContent: "space-between", alignItems: "center" }}
         >
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 38,
                 height: 38,
-                borderRadius: 1.5,
+                borderRadius: 2,
                 display: "grid",
                 placeItems: "center",
                 color: tokens.teal,
@@ -111,10 +111,10 @@ export default function FeedbackDialog({ open, onClose }) {
             </Box>
 
             <Box>
-              <Typography fontWeight={600} color={tokens.navy}>
+              <Typography sx={{ fontWeight: 600, color: tokens.navy }}>
                 Share your feedback
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
                 Help us improve MediLens AI.
               </Typography>
             </Box>
@@ -132,18 +132,14 @@ export default function FeedbackDialog({ open, onClose }) {
         </Stack>
       </DialogTitle>
 
-      {/* ---------- Body ---------- */}
-      <DialogContent dividers sx={{ borderColor: tokens.border }}>
+      <DialogContent dividers sx={{ borderColor: tokens.borderSubtle }}>
         <Stack spacing={2.5} sx={{ pt: 1 }}>
           {error && <Alert severity="error">{error}</Alert>}
 
-          {/* Rating */}
           <Box>
             <Typography
-              fontWeight={600}
               variant="body2"
-              color={tokens.ink}
-              sx={{ mb: 1 }}
+              sx={{ fontWeight: 600, color: tokens.ink, mb: 1 }}
             >
               How would you rate your experience?
             </Typography>
@@ -157,15 +153,14 @@ export default function FeedbackDialog({ open, onClose }) {
               size="large"
               precision={1}
               sx={{
-                color: tokens.borderline,
+                color: tokens.gold,
                 "& .MuiRating-iconEmpty": { color: tokens.inkFaint },
               }}
             />
 
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ display: "block", mt: 0.5 }}
+              sx={{ color: tokens.inkSoft, display: "block", mt: 0.5 }}
             >
               {rating === 0
                 ? "Select a rating from 1 to 5 stars."
@@ -173,7 +168,6 @@ export default function FeedbackDialog({ open, onClose }) {
             </Typography>
           </Box>
 
-          {/* Category */}
           <FormControl fullWidth size="small">
             <InputLabel id="feedback-category-label">Category</InputLabel>
             <Select
@@ -191,7 +185,6 @@ export default function FeedbackDialog({ open, onClose }) {
             </Select>
           </FormControl>
 
-          {/* Message */}
           <TextField
             fullWidth
             multiline
@@ -205,26 +198,23 @@ export default function FeedbackDialog({ open, onClose }) {
               setError("");
             }}
             helperText={`${message.length}/1000 characters`}
-            inputProps={{ maxLength: 1000 }}
-            FormHelperTextProps={{
-              sx: { fontSize: "0.7rem", color: tokens.inkSoft, ml: 0.5 },
+            slotProps={{
+              htmlInput: { maxLength: 1000 },
+              formHelperText: {
+                sx: { fontSize: "0.7rem", color: tokens.inkSoft, ml: 0.5 },
+              },
             }}
           />
 
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
             Please avoid including personal medical information or sensitive
             details in your feedback.
           </Typography>
         </Stack>
       </DialogContent>
 
-      {/* ---------- Actions ---------- */}
       <DialogActions sx={{ p: 2.5 }}>
-        <Button
-          onClick={handleClose}
-          disabled={loading}
-          sx={{ color: tokens.inkMuted }}
-        >
+        <Button onClick={handleClose} disabled={loading} sx={{ color: tokens.inkMuted }}>
           Cancel
         </Button>
 

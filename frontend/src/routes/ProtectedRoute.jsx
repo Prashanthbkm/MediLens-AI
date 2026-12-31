@@ -20,7 +20,7 @@ export default function ProtectedRoute() {
           px: 2,
         }}
       >
-        <Stack spacing={2} alignItems="center">
+        <Stack spacing={2} sx={{ alignItems: "center" }}>
           <CircularProgress size={26} sx={{ color: tokens.teal }} />
           <Typography color="text.secondary" variant="body2">
             Loading MediLens…

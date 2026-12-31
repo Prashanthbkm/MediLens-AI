@@ -355,10 +355,14 @@ export default function ReportChat() {
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        useFlexGap
+        sx={{
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "flex-end" },
+          mb: 3,
+          width: "100%",
+        }}
       >
         <Box>
           <Button
@@ -373,50 +377,63 @@ export default function ReportChat() {
             Back to report
           </Button>
 
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
-                width: 42,
-                height: 42,
-                borderRadius: 2,
-                bgcolor: tokens.teal,
+                width: 44,
+                height: 44,
+                borderRadius: 2.5,
+                background: `linear-gradient(135deg, ${tokens.tealBright}, ${tokens.tealDark})`,
                 color: "#FFFFFF",
                 display: "grid",
                 placeItems: "center",
+                boxShadow: "0 6px 16px rgba(15,138,131,0.3)",
+                flexShrink: 0,
               }}
             >
               <Bot size={22} />
             </Box>
 
             <Box>
-              <Typography variant="h4" color={tokens.navy}>
+              <Typography
+                variant="h4"
+                sx={{
+                  fontFamily: tokens.fontDisplay,
+                  fontWeight: 600,
+                  color: tokens.navyDeep,
+                }}
+              >
                 MediLens AI assistant
               </Typography>
-              <Typography color="text.secondary" variant="body2">
-                Ask questions about your uploaded medical report.
+              <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
+                Ask questions grounded in your uploaded medical report.
               </Typography>
             </Box>
           </Stack>
         </Box>
 
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexShrink: 0, flexWrap: "wrap" }}>
           <Button
             variant="outlined"
             onClick={() => navigate("/chat")}
-            sx={{ borderColor: tokens.border, color: tokens.navy, "&:hover": { borderColor: tokens.teal, color: tokens.teal } }}
+            sx={{
+              borderColor: tokens.border,
+              color: tokens.navy,
+              "&:hover": { borderColor: tokens.teal, color: tokens.tealDark },
+            }}
           >
             Switch Report
           </Button>
 
           <Button
             variant="outlined"
-            startIcon={<RefreshCw size={16} />}
+            startIcon={<RefreshCw size={15} className={indexing ? "spin" : undefined} />}
             onClick={handleReindex}
             disabled={indexing || sending}
             sx={{
               borderColor: tokens.border,
               color: tokens.navy,
-              "&:hover": { borderColor: tokens.teal, color: tokens.teal },
+              "&:hover": { borderColor: tokens.teal, color: tokens.tealDark },
             }}
           >
             Re-index report
@@ -427,7 +444,7 @@ export default function ReportChat() {
       {/* Indexing states */}
       {indexing && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center" }}>
             <CircularProgress size={16} sx={{ color: tokens.info }} />
             <Typography variant="body2">
               Preparing your report for AI questions…
@@ -469,7 +486,7 @@ export default function ReportChat() {
             borderBottom: `1px solid ${tokens.border}`,
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1.25}>
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "center" }}>
             <FileText size={18} color={tokens.teal} />
             <Box>
               <Typography fontWeight={600} variant="body2" color={tokens.navy}>
@@ -496,8 +513,8 @@ export default function ReportChat() {
           <Stack
             direction="row"
             spacing={1.25}
-            alignItems="flex-start"
-            sx={{ mb: 3 }}
+            useFlexGap
+            sx={{ alignItems: "flex-start", mb: 3 }}
           >
             <Avatar
               sx={{
@@ -545,11 +562,16 @@ export default function ReportChat() {
             <Stack
               key={message.id}
               direction="row"
-              justifyContent={
-                message.role === "user" ? "flex-end" : "flex-start"
-              }
               spacing={1.25}
-              sx={{ mb: 3 }}
+              useFlexGap
+              className="stagger-item"
+              sx={{
+                justifyContent:
+                  message.role === "user" ? "flex-end" : "flex-start",
+                alignItems: "flex-start",
+                mb: 3,
+                width: "100%",
+              }}
             >
               {message.role === "assistant" && (
                 <Avatar
@@ -664,8 +686,9 @@ export default function ReportChat() {
             <Stack
               direction="row"
               spacing={1.25}
-              alignItems="center"
-              sx={{ mb: 2 }}
+              useFlexGap
+              className="stagger-item"
+              sx={{ alignItems: "center", mb: 2 }}
             >
               <Avatar
                 sx={{
@@ -680,15 +703,20 @@ export default function ReportChat() {
               <Paper
                 elevation={0}
                 sx={{
-                  p: 2,
+                  px: 2.25,
+                  py: 1.75,
                   bgcolor: tokens.bgSubtle,
-                  borderRadius: 2,
+                  borderRadius: 2.5,
                   borderTopLeftRadius: 4,
                 }}
               >
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <CircularProgress size={14} sx={{ color: tokens.teal }} />
-                  <Typography variant="body2" color="text.secondary">
+                <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "center" }}>
+                  <Box className="typing-dots" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </Box>
+                  <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
                     MediLens is preparing an answer…
                   </Typography>
                 </Stack>
@@ -707,8 +735,8 @@ export default function ReportChat() {
             <Stack
               direction="row"
               spacing={1}
-              alignItems="center"
-              sx={{ mb: 1.5 }}
+              useFlexGap
+              sx={{ alignItems: "center", mb: 1.5 }}
             >
               <Sparkles size={16} color={tokens.teal} />
               <Typography fontWeight={600} variant="body2" color={tokens.navy}>
@@ -747,7 +775,7 @@ export default function ReportChat() {
             </Alert>
           )}
 
-          <Stack direction="row" spacing={1.25} alignItems="flex-end">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "flex-end" }}>
             <TextField
               fullWidth
               multiline
@@ -758,8 +786,10 @@ export default function ReportChat() {
               onKeyDown={handleKeyDown}
               disabled={inputDisabled}
               helperText={`${question.length}/1000 characters`}
-              FormHelperTextProps={{
-                sx: { fontSize: "0.7rem", color: tokens.inkSoft, ml: 0.5 },
+              slotProps={{
+                formHelperText: {
+                  sx: { fontSize: "0.7rem", color: tokens.inkSoft, ml: 0.5 },
+                },
               }}
             />
 

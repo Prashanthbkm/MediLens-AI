@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Box,
   Button,
@@ -25,27 +24,22 @@ const DashboardFilters = ({
     onReset?.();
   };
 
-  const fieldSx = {
-    "& .MuiOutlinedInput-root": {
-      borderRadius: 2,
-      bgcolor: tokens.surface,
-    },
-  };
-
   return (
     <Box
       sx={{
         width: "100%",
         p: 2,
         border: `1px solid ${tokens.border}`,
-        borderRadius: 2.5,
+        borderRadius: 3.5,
         bgcolor: tokens.surface,
+        boxShadow: tokens.shadowXs,
       }}
     >
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={1.5}
-        alignItems={{ xs: "stretch", sm: "center" }}
+        useFlexGap
+        sx={{ alignItems: { xs: "stretch", sm: "center" } }}
       >
         <TextField
           fullWidth
@@ -53,14 +47,16 @@ const DashboardFilters = ({
           placeholder="Search reports by name or status…"
           value={searchValue}
           onChange={(event) => onSearchChange?.(event.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" color="action" />
-              </InputAdornment>
-            ),
+          sx={{ flex: 1 }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" color="action" />
+                </InputAdornment>
+              ),
+            },
           }}
-          sx={{ flex: 1, ...fieldSx }}
         />
 
         <TextField
@@ -68,13 +64,15 @@ const DashboardFilters = ({
           size="small"
           value={statusValue}
           onChange={(event) => onStatusChange?.(event.target.value)}
-          sx={{ minWidth: { xs: "100%", sm: 200 }, ...fieldSx }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <FilterListIcon fontSize="small" color="action" />
-              </InputAdornment>
-            ),
+          sx={{ minWidth: { xs: "100%", sm: 200 } }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <FilterListIcon fontSize="small" color="action" />
+                </InputAdornment>
+              ),
+            },
           }}
         >
           <MenuItem value="ALL">All reports</MenuItem>
@@ -90,15 +88,14 @@ const DashboardFilters = ({
           startIcon={<RestartAltIcon />}
           onClick={handleReset}
           sx={{
-            borderRadius: 2,
-            textTransform: "none",
             whiteSpace: "nowrap",
             minHeight: 40,
             borderColor: tokens.border,
             color: tokens.inkMuted,
             "&:hover": {
-              borderColor: tokens.inkFaint,
-              bgcolor: "transparent",
+              borderColor: tokens.teal,
+              color: tokens.tealDark,
+              bgcolor: tokens.tealTint,
             },
           }}
         >

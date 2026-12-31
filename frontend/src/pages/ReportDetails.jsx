@@ -529,10 +529,14 @@ export default function ReportDetails() {
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "flex-end" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        useFlexGap
+        sx={{
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "flex-end" },
+          mb: 3,
+          width: "100%",
+        }}
       >
         <Box>
           <Button
@@ -547,20 +551,22 @@ export default function ReportDetails() {
             Back to my reports
           </Button>
 
-          <Typography variant="h4" color={tokens.navy}>
+          <Typography
+            variant="h4"
+            sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+          >
             Report analysis
           </Typography>
 
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
             Review extracted information and AI-generated insights.
           </Typography>
         </Box>
 
         <Stack
           direction="row"
-          flexWrap="wrap"
-          gap={1}
-          sx={{ alignSelf: { xs: "flex-start", sm: "flex-end" }, pb: 0.5 }}
+          useFlexGap
+          sx={{ flexWrap: "wrap", gap: 1, alignSelf: { xs: "flex-start", sm: "flex-end" }, pb: 0.5, flexShrink: 0 }}
         >
           <Button
             variant="contained"
@@ -609,10 +615,11 @@ export default function ReportDetails() {
       <Surface padding={2.5} sx={{ mb: 3 }}>
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
           spacing={2}
+          useFlexGap
+          sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, width: "100%" }}
         >
-          <Stack direction="row" spacing={1.75} alignItems="center">
+          <Stack direction="row" spacing={1.75} useFlexGap sx={{ alignItems: "center", minWidth: 0 }}>
             <Box
               sx={{
                 width: 44,
@@ -655,23 +662,22 @@ export default function ReportDetails() {
       {/* Statistics */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {statCards.map((item, idx) => (
-          <Grid item xs={6} sm={4} md={2} key={item.label}>
+          <Grid size={{ xs: 6, sm: 4, md: 2 }} key={item.label}>
             <Box
               className="stagger-item"
               style={{ "--i": idx }}
               sx={{ height: "100%" }}
             >
-              <Surface padding={2}>
+              <Surface padding={2} className="hover-lift" sx={{ borderRadius: 3 }}>
                 <Stack
                   direction="row"
-                  justifyContent="space-between"
-                  alignItems="flex-start"
-                  sx={{ mb: 1 }}
+                  spacing={1}
+                  useFlexGap
+                  sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}
                 >
                   <Typography
                     variant="caption"
-                    color="text.secondary"
-                    fontWeight={500}
+                    sx={{ color: tokens.inkMuted, fontWeight: 500 }}
                   >
                     {item.label}
                   </Typography>
@@ -684,6 +690,7 @@ export default function ReportDetails() {
                       color: item.color,
                       display: "grid",
                       placeItems: "center",
+                      flexShrink: 0,
                     }}
                   >
                     {item.icon}
@@ -691,8 +698,8 @@ export default function ReportDetails() {
                 </Stack>
                 <Typography
                   variant="h5"
-                  fontWeight={700}
-                  sx={{ color: tokens.navy }}
+                  className="tabular-nums"
+                  sx={{ fontWeight: 700, color: tokens.navyDeep }}
                 >
                   {item.value}
                 </Typography>
@@ -777,10 +784,14 @@ export default function ReportDetails() {
         <Box sx={{ mb: 2 }}>
           <Stack
             direction={{ xs: "column", sm: "row" }}
-            justifyContent="space-between"
-            alignItems={{ xs: "flex-start", sm: "center" }}
             spacing={1}
-            sx={{ mb: 0.5 }}
+            useFlexGap
+            sx={{
+              justifyContent: "space-between",
+              alignItems: { xs: "flex-start", sm: "center" },
+              mb: 0.5,
+              width: "100%",
+            }}
           >
             <Typography variant="h6" fontWeight={600} color={tokens.navy}>
               Extracted test results
@@ -838,7 +849,7 @@ export default function ReportDetails() {
         ) : (
           <Grid container spacing={2.5}>
             {results.map((item, idx) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={item.id}>
+              <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={item.id}>
                 <Box
                   className="stagger-item"
                   style={{ "--i": idx }}
@@ -872,7 +883,7 @@ export default function ReportDetails() {
         maxWidth="sm"
       >
         <DialogTitle>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 32,
@@ -1017,7 +1028,7 @@ export default function ReportDetails() {
         maxWidth="sm"
       >
         <DialogTitle>
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 32,

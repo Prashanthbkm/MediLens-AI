@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Box,
   Typography,
@@ -91,29 +91,29 @@ export default function ReportTable({
   const isVisible = (key) => visibleColumns.includes(key);
 
   return (
-    <Surface
-      padding={0}
-      contentSx={{ p: 0 }}
-      sx={{ overflow: "hidden" }}
-    >
-      {/* Header */}
+    <Surface padding={0} contentSx={{ p: 0 }} sx={{ overflow: "hidden" }}>
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "stretch", sm: "center" }}
         spacing={2}
-        sx={{ p: 2.5, pb: 2 }}
+        useFlexGap
+        sx={{
+          justifyContent: "space-between",
+          alignItems: { xs: "stretch", sm: "center" },
+          p: 2.5,
+          pb: 2,
+          width: "100%",
+        }}
       >
         <Box>
-          <Typography variant="h6" fontWeight={600} color={tokens.navy}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: tokens.navy }}>
             Report records
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+          <Typography variant="body2" sx={{ color: tokens.inkMuted, mt: 0.25 }}>
             Manage and view your uploaded medical reports
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center" }}>
           <TextField
             size="small"
             placeholder="Search reports…"
@@ -121,14 +121,16 @@ export default function ReportTable({
             onChange={(event) => setSearch(event.target.value)}
             sx={{
               minWidth: { xs: 0, sm: 220 },
-              "& .MuiOutlinedInput-root": { borderRadius: 2 },
+              flex: { xs: 1, sm: "0 0 auto" },
             }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" color="action" />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon fontSize="small" color="action" />
+                  </InputAdornment>
+                ),
+              },
             }}
           />
 
@@ -140,19 +142,18 @@ export default function ReportTable({
         </Stack>
       </Stack>
 
-      {/* Body */}
       {loading ? (
         <Box sx={{ p: 2.5, pt: 0 }}>
           <Stack spacing={1.25}>
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} variant="rounded" height={48} />
+              <Skeleton key={i} variant="rounded" height={48} sx={{ borderRadius: 2 }} />
             ))}
           </Stack>
         </Box>
       ) : filteredReports.length === 0 ? (
-        <Box sx={{ textAlign: "center", py: 7, color: "text.secondary" }}>
+        <Box sx={{ textAlign: "center", py: 7, color: tokens.inkSoft }}>
           <DescriptionOutlinedIcon sx={{ fontSize: 40, mb: 1, opacity: 0.4 }} />
-          <Typography fontWeight={600}>
+          <Typography sx={{ fontWeight: 600, color: tokens.inkMuted }}>
             {search ? "No matching reports" : "No reports available"}
           </Typography>
           <Typography variant="body2">
@@ -188,18 +189,14 @@ export default function ReportTable({
                   >
                     {isVisible("name") && (
                       <TableCell>
-                        <Stack
-                          direction="row"
-                          spacing={1.5}
-                          alignItems="center"
-                        >
+                        <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "center" }}>
                           <DescriptionOutlinedIcon
                             sx={{ color: tokens.info, fontSize: 18 }}
                           />
                           <Typography
                             variant="body2"
-                            fontWeight={600}
                             sx={{
+                              fontWeight: 600,
                               maxWidth: 280,
                               overflow: "hidden",
                               textOverflow: "ellipsis",
@@ -216,7 +213,7 @@ export default function ReportTable({
 
                     {isVisible("date") && (
                       <TableCell>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
                           {formatDate(report.uploadedAt)}
                         </Typography>
                       </TableCell>
@@ -224,7 +221,7 @@ export default function ReportTable({
 
                     {isVisible("type") && (
                       <TableCell>
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
                           {report.fileType ||
                             report.originalFilename?.split(".").pop()?.toUpperCase() ||
                             "—"}
@@ -253,7 +250,7 @@ export default function ReportTable({
                               onClick={() => onReportClick?.(report)}
                               sx={{
                                 color: tokens.navy,
-                                "&:hover": { bgcolor: tokens.bg },
+                                "&:hover": { bgcolor: tokens.tealTint, color: tokens.tealDark },
                               }}
                             >
                               <VisibilityOutlinedIcon fontSize="small" />
@@ -271,8 +268,8 @@ export default function ReportTable({
       )}
 
       {!loading && filteredReports.length > 0 && (
-        <Box sx={{ px: 2.5, py: 1.5, borderTop: `1px solid ${tokens.border}` }}>
-          <Typography variant="caption" color="text.secondary">
+        <Box sx={{ px: 2.5, py: 1.5, borderTop: `1px solid ${tokens.borderSubtle}` }}>
+          <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
             Showing {filteredReports.length} of {reports.length} reports
           </Typography>
         </Box>

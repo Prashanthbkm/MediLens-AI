@@ -39,6 +39,7 @@ import { useAuth } from "../context/AuthContext";
 import { tokens } from "/theme";
 
 import Surface, { SectionHeader } from "../components/common/Surface";
+import AnimatedNumber from "../components/common/AnimatedNumber";
 import ReportCharts from "../components/dashboard/ReportCharts";
 import DashboardFilters from "../components/dashboard/DashboardFilters";
 import RecentActivity from "../components/dashboard/RecentActivity";
@@ -155,17 +156,17 @@ function SummaryCard({
   loading,
 }) {
   return (
-    <Surface padding={2.25}>
+    <Surface padding={2.5} className="hover-lift" sx={{ borderRadius: 3.5 }}>
       <Stack
         direction="row"
-        justifyContent="space-between"
-        alignItems="flex-start"
+        spacing={1.5}
+        useFlexGap
+        sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
       >
-        <Box>
+        <Box sx={{ minWidth: 0 }}>
           <Typography
             variant="body2"
-            color="text.secondary"
-            fontWeight={500}
+            sx={{ color: tokens.inkMuted, fontWeight: 500 }}
           >
             {title}
           </Typography>
@@ -175,23 +176,23 @@ function SummaryCard({
           ) : (
             <Typography
               variant="h4"
-              fontWeight={700}
-              sx={{ mt: 0.5, color: tokens.navy }}
+              sx={{ mt: 0.5, color: tokens.navyDeep, fontWeight: 700, fontSize: { xs: 28, sm: 32 } }}
             >
-              {value.toLocaleString("en-IN")}
+              <AnimatedNumber value={value} />
             </Typography>
           )}
         </Box>
 
         <Box
           sx={{
-            width: 40,
-            height: 40,
-            borderRadius: 2,
+            width: 44,
+            height: 44,
+            borderRadius: 2.5,
             display: "grid",
             placeItems: "center",
             color,
             backgroundColor: tint,
+            flexShrink: 0,
           }}
         >
           <Icon size={20} />
@@ -200,8 +201,7 @@ function SummaryCard({
 
       <Typography
         variant="caption"
-        color="text.secondary"
-        sx={{ display: "block", mt: 1 }}
+        sx={{ display: "block", mt: 1.25, color: tokens.inkSoft }}
       >
         {subtitle}
       </Typography>
@@ -320,18 +320,20 @@ function StatusOverview({ counts, loading }) {
             </Box>
           </Box>
 
-          <Stack spacing={1.25} sx={{ mt: 1 }}>
+          <Stack spacing={1.25} sx={{ mt: 1.5, pt: 1.5, borderTop: `1px solid ${tokens.borderSubtle}` }}>
             {chartData.map((item) => (
               <Stack
                 key={item.name}
                 direction="row"
-                alignItems="center"
-                justifyContent="space-between"
+                spacing={1}
+                useFlexGap
+                sx={{ alignItems: "center", justifyContent: "space-between", width: "100%" }}
               >
                 <Stack
                   direction="row"
                   spacing={1.2}
-                  alignItems="center"
+                  useFlexGap
+                  sx={{ alignItems: "center" }}
                 >
                   <Box
                     sx={{
@@ -339,14 +341,17 @@ function StatusOverview({ counts, loading }) {
                       height: 8,
                       borderRadius: "50%",
                       backgroundColor: item.color,
+                      flexShrink: 0,
                     }}
                   />
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
                     {item.name}
                   </Typography>
                 </Stack>
 
-                <Typography fontWeight={600}>{item.value}</Typography>
+                <Typography className="tabular-nums" sx={{ fontWeight: 700, color: tokens.navy }}>
+                  {item.value}
+                </Typography>
               </Stack>
             ))}
           </Stack>
@@ -525,21 +530,32 @@ export default function Dashboard() {
       {/* ---------- Header ---------- */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        useFlexGap
+        sx={{
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "center" },
+          mb: 3,
+          width: "100%",
+        }}
       >
         <Box>
-          <Typography variant="h4" color={tokens.navy}>
+          <Typography
+            variant="h4"
+            sx={{
+              fontFamily: tokens.fontDisplay,
+              fontWeight: 600,
+              color: tokens.navyDeep,
+              letterSpacing: "-0.02em",
+            }}
+          >
             {getGreeting()}, {firstName}
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
             Here's your medical report overview.
           </Typography>
         </Box>
 
-        {/* Small icon-only refresh */}
         <Tooltip title="Refresh report data">
           <span>
             <IconButton
@@ -547,14 +563,15 @@ export default function Dashboard() {
               disabled={loading || refreshing}
               aria-label="Refresh report data"
               sx={{
-                color: tokens.inkSoft,
+                color: tokens.inkMuted,
                 bgcolor: tokens.surface,
                 border: `1px solid ${tokens.border}`,
-                width: 40,
-                height: 40,
+                width: 42,
+                height: 42,
+                boxShadow: tokens.shadowXs,
                 "&:hover": {
                   color: tokens.teal,
-                  borderColor: tokens.tealTint,
+                  borderColor: tokens.teal,
                   bgcolor: tokens.tealTint,
                 },
                 "&.Mui-disabled": {
@@ -564,14 +581,7 @@ export default function Dashboard() {
                 },
               }}
             >
-              {refreshing ? (
-                <RefreshCw
-                  size={17}
-                  style={{ animation: "spin 1s linear infinite" }}
-                />
-              ) : (
-                <RefreshCw size={17} />
-              )}
+              <RefreshCw size={17} className={refreshing ? "spin" : undefined} />
             </IconButton>
           </span>
         </Tooltip>
@@ -604,41 +614,63 @@ export default function Dashboard() {
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2.5, sm: 3 },
+          p: { xs: 2.5, sm: 3.25 },
           mb: 3,
-          border: `1px solid ${tokens.tealTint}`,
-          borderRadius: 2.5,
-          background: `linear-gradient(110deg, ${tokens.tealTint}, #FFFFFF 65%)`,
+          border: "1px solid rgba(15, 138, 131, 0.22)",
+          borderRadius: 4,
+          background: `linear-gradient(115deg, ${tokens.navyDeep} 0%, ${tokens.navy} 55%, #0D4B4F 100%)`,
+          boxShadow: tokens.shadowSm,
+          position: "relative",
+          overflow: "hidden",
         }}
       >
+        <Box
+          sx={{
+            position: "absolute",
+            right: -60,
+            top: -80,
+            width: 260,
+            height: 260,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(20,163,155,0.28) 0%, transparent 70%)",
+            pointerEvents: "none",
+          }}
+        />
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "flex-start", sm: "center" }}
           spacing={2}
+          useFlexGap
+          sx={{
+            justifyContent: "space-between",
+            alignItems: { xs: "flex-start", sm: "center" },
+            position: "relative",
+            zIndex: 1,
+            width: "100%",
+          }}
         >
-          <Stack direction="row" spacing={2} alignItems="center">
+          <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2,
+                width: 48,
+                height: 48,
+                borderRadius: 3,
                 display: "grid",
                 placeItems: "center",
-                color: tokens.teal,
-                backgroundColor: "#FFFFFF",
-                border: `1px solid ${tokens.tealTint}`,
+                color: tokens.tealBright,
+                backgroundColor: "rgba(20,163,155,0.16)",
+                border: "1px solid rgba(20,163,155,0.32)",
+                flexShrink: 0,
               }}
             >
               <UploadCloud size={22} />
             </Box>
 
             <Box>
-              <Typography fontWeight={600} color={tokens.navy}>
+              <Typography sx={{ fontWeight: 600, color: "#FFFFFF", fontSize: 16 }}>
                 Upload a new medical report
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Add a PDF report to extract and review your test results.
+              <Typography variant="body2" sx={{ color: "rgba(255,255,255,0.7)", mt: 0.25 }}>
+                Add a PDF report to extract, verify, and understand your test results.
               </Typography>
             </Box>
           </Stack>
@@ -646,8 +678,10 @@ export default function Dashboard() {
           <Button
             variant="contained"
             color="secondary"
+            className="btn-sheen"
             startIcon={<UploadCloud size={16} />}
             onClick={() => navigate("/upload")}
+            sx={{ px: 3, py: 1.15, flexShrink: 0 }}
           >
             Upload Report
           </Button>
@@ -657,7 +691,7 @@ export default function Dashboard() {
       {/* ---------- Summary cards ---------- */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         {summaryCards.map((card, idx) => (
-          <Grid item xs={12} sm={6} lg={3} key={card.title}>
+          <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={card.title}>
             <Box
               className="stagger-item"
               style={{ "--i": idx }}
@@ -679,8 +713,8 @@ export default function Dashboard() {
 
       {/* ---------- Attention + donut ---------- */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        <Grid item xs={12} md={8}>
-          <Surface>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Surface padding={3}>
             <SectionHeader
               title="Needs your attention"
               subtitle="Reports waiting for review or with processing errors."
@@ -688,9 +722,7 @@ export default function Dashboard() {
                 <Chip
                   size="small"
                   label={loading ? "…" : attentionReports.length}
-                  color={
-                    attentionReports.length ? "warning" : "default"
-                  }
+                  color={attentionReports.length ? "warning" : "default"}
                   variant="outlined"
                 />
               }
@@ -702,52 +734,49 @@ export default function Dashboard() {
                 <Skeleton height={56} />
               </Stack>
             ) : attentionReports.length === 0 ? (
-              <Box sx={{ textAlign: "center", py: 3 }}>
-                <CheckCircle2 size={30} color={tokens.normal} />
-                <Typography fontWeight={600} sx={{ mt: 1 }}>
+              <Box sx={{ textAlign: "center", py: 4 }}>
+                <CheckCircle2 size={32} color={tokens.normal} />
+                <Typography sx={{ fontWeight: 600, color: tokens.navy, mt: 1 }}>
                   You're all caught up
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
                   No reports currently need your attention.
                 </Typography>
               </Box>
             ) : (
               <Stack spacing={1.25}>
                 {attentionReports.slice(0, 5).map((report, idx) => {
-                  const status = getReportStatus(
-                    report.processingStatus
-                  );
+                  const status = getReportStatus(report.processingStatus);
                   return (
                     <Paper
                       key={report.id}
                       variant="outlined"
                       className="stagger-item"
                       style={{ "--i": idx }}
-                      sx={{ p: 1.75, borderRadius: 1.5 }}
+                      sx={{ p: 1.75, borderRadius: 2.5, borderColor: tokens.borderSubtle }}
                     >
                       <Stack
                         direction={{ xs: "column", sm: "row" }}
-                        justifyContent="space-between"
-                        alignItems={{ xs: "flex-start", sm: "center" }}
                         spacing={1.5}
+                        useFlexGap
+                        sx={{
+                          justifyContent: "space-between",
+                          alignItems: { xs: "flex-start", sm: "center" },
+                          width: "100%",
+                        }}
                       >
                         <Box sx={{ minWidth: 0 }}>
-                          <Typography fontWeight={600} noWrap>
+                          <Typography noWrap sx={{ fontWeight: 600, color: tokens.navy }}>
                             {report.originalFilename || "Medical Report"}
                           </Typography>
                           <Stack
                             direction="row"
                             spacing={1}
-                            alignItems="center"
-                            sx={{ mt: 0.5 }}
+                            useFlexGap
+                            sx={{ alignItems: "center", mt: 0.5 }}
                           >
-                            <StatusChip
-                              status={report.processingStatus}
-                            />
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
+                            <StatusChip status={report.processingStatus} />
+                            <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
                               {formatDate(report.uploadedAt)}
                             </Typography>
                           </Stack>
@@ -757,10 +786,9 @@ export default function Dashboard() {
                           size="small"
                           variant="outlined"
                           onClick={() => openReport(report.id)}
+                          sx={{ flexShrink: 0 }}
                         >
-                          {status.category === "failed"
-                            ? "View details"
-                            : "Review"}
+                          {status.category === "failed" ? "View details" : "Review"}
                         </Button>
                       </Stack>
                     </Paper>
@@ -771,7 +799,7 @@ export default function Dashboard() {
           </Surface>
         </Grid>
 
-        <Grid item xs={12} md={4}>
+        <Grid size={{ xs: 12, md: 4 }}>
           <StatusOverview counts={counts} loading={loading} />
         </Grid>
       </Grid>

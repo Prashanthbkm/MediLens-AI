@@ -153,10 +153,13 @@ export default function UploadReport() {
     >
       {/* Header */}
       <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" color={tokens.navy}>
+        <Typography
+          variant="h4"
+          sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+        >
           Upload medical report
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+        <Typography sx={{ color: tokens.inkMuted, mt: 0.5 }}>
           Upload your report to extract test results and understand your health
           information with MediLens AI.
         </Typography>
@@ -180,15 +183,22 @@ export default function UploadReport() {
         }}
         onDrop={handleDrop}
         sx={{
-          p: { xs: 3, sm: 5 },
+          p: { xs: 3.5, sm: 6 },
           textAlign: "center",
-          border: `2px dashed ${
-            dragging ? tokens.teal : tokens.borderStrong
-          }`,
-          borderRadius: 3,
-          backgroundColor: dragging ? tokens.tealTint : tokens.surface,
-          transition: "background-color 150ms ease, border-color 150ms ease",
+          border: `2px dashed ${dragging ? tokens.teal : tokens.borderStrong}`,
+          borderRadius: 4,
+          background: dragging
+            ? tokens.tealTint
+            : `linear-gradient(180deg, #FFFFFF 0%, #F9FCFD 100%)`,
+          boxShadow: dragging ? `0 0 0 6px rgba(15,138,131,0.1)` : tokens.shadowXs,
+          transition: `all ${tokens.motionBase}ms ${tokens.easeLuxury}`,
           cursor: uploading ? "default" : "pointer",
+          "&:hover": uploading
+            ? {}
+            : {
+                borderColor: tokens.teal,
+                boxShadow: tokens.shadowSm,
+              },
         }}
         onClick={() => !uploading && fileInputRef.current?.click()}
       >
@@ -253,7 +263,7 @@ export default function UploadReport() {
       {/* ---------- Selected file ---------- */}
       {selectedFile && (
         <Surface padding={2.5} sx={{ mt: 3 }}>
-          <Stack direction="row" alignItems="center" spacing={2}>
+          <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 40,
@@ -303,7 +313,7 @@ export default function UploadReport() {
       {/* ---------- Consent ---------- */}
       {selectedFile && (
         <Surface padding={2.5} sx={{ mt: 2 }}>
-          <Stack direction="row" spacing={1.5} alignItems="flex-start">
+          <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: "flex-start" }}>
             <Box
               sx={{
                 width: 36,
@@ -359,7 +369,7 @@ export default function UploadReport() {
       {/* ---------- Upload progress ---------- */}
       {uploading && (
         <Surface padding={2.5} sx={{ mt: 2 }}>
-          <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
+          <Stack direction="row" useFlexGap sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
             <Typography fontWeight={600} color={tokens.navy} variant="body2">
               Uploading your report…
             </Typography>
@@ -417,7 +427,7 @@ export default function UploadReport() {
       {/* ---------- Info cards ---------- */}
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 3 }}>
         <Surface padding={2} sx={{ flex: 1 }}>
-          <Stack direction="row" spacing={1.25} alignItems="center">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 32,
@@ -444,7 +454,7 @@ export default function UploadReport() {
         </Surface>
 
         <Surface padding={2} sx={{ flex: 1 }}>
-          <Stack direction="row" spacing={1.25} alignItems="center">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 32,

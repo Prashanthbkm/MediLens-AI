@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 
 import { getReports, deleteReport } from "../services/reportService";
-import Surface, { SectionHeader } from "../components/common/Surface";
+import Surface from "../components/common/Surface";
 import { tokens } from "/theme";
 
 /* ---------- helpers ---------- */
@@ -160,21 +160,28 @@ export default function ReportHistory() {
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        useFlexGap
+        sx={{
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "center" },
+          mb: 3,
+          width: "100%",
+        }}
       >
         <Box>
-          <Typography variant="h4" color={tokens.navy}>
+          <Typography
+            variant="h4"
+            sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+          >
             My reports
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
             View and manage your uploaded medical reports.
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1.25}>
+        <Stack direction="row" spacing={1.25} useFlexGap sx={{ flexShrink: 0 }}>
           <Button
             variant="outlined"
             startIcon={
@@ -225,12 +232,14 @@ export default function ReportHistory() {
         {/* Card header */}
         <Stack
           direction="row"
-          alignItems="center"
           spacing={1.5}
+          useFlexGap
           sx={{
+            alignItems: "center",
             px: 2.5,
             py: 2,
-            borderBottom: `1px solid ${tokens.border}`,
+            borderBottom: `1px solid ${tokens.borderSubtle}`,
+            width: "100%",
           }}
         >
           <Box
@@ -315,7 +324,8 @@ export default function ReportHistory() {
                       <Stack
                         direction="row"
                         spacing={1.5}
-                        alignItems="center"
+                        useFlexGap
+                        sx={{ alignItems: "center" }}
                       >
                         <Box
                           sx={{
@@ -378,7 +388,8 @@ export default function ReportHistory() {
                       <Stack
                         direction="row"
                         spacing={0.5}
-                        justifyContent="flex-end"
+                        useFlexGap
+                        sx={{ justifyContent: "flex-end" }}
                       >
                         <Tooltip title="View report">
                           <IconButton
@@ -433,7 +444,7 @@ export default function ReportHistory() {
         fullWidth
       >
         <DialogTitle>
-          <Stack direction="row" spacing={1.25} alignItems="center">
+          <Stack direction="row" spacing={1.25} useFlexGap sx={{ alignItems: "center" }}>
             <Box
               sx={{
                 width: 32,

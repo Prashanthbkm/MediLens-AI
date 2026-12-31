@@ -19,7 +19,6 @@ const ColumnSelector = ({
   onChange,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState(null);
-
   const open = Boolean(anchorEl);
 
   const handleOpen = (event) => setAnchorEl(event.currentTarget);
@@ -45,11 +44,10 @@ const ColumnSelector = ({
           startIcon={<ViewColumnIcon />}
           onClick={handleOpen}
           sx={{
-            textTransform: "none",
-            borderRadius: 2,
-            fontWeight: 600,
             minHeight: 40,
             whiteSpace: "nowrap",
+            color: tokens.navy,
+            borderColor: tokens.border,
           }}
         >
           Columns
@@ -60,21 +58,23 @@ const ColumnSelector = ({
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
-        PaperProps={{
-          sx: {
-            width: 260,
-            maxHeight: 420,
-            borderRadius: 2,
-            mt: 1,
-            border: `1px solid ${tokens.border}`,
+        slotProps={{
+          paper: {
+            sx: {
+              width: 260,
+              maxHeight: 420,
+              borderRadius: 3,
+              mt: 1,
+              border: `1px solid ${tokens.border}`,
+            },
           },
         }}
       >
-        <Box px={2} py={1.25}>
-          <Typography fontWeight={600} variant="subtitle2" color={tokens.navy}>
+        <Box sx={{ px: 2, py: 1.25 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600, color: tokens.navy }}>
             Manage columns
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
             Choose which columns appear in the table
           </Typography>
         </Box>
@@ -82,11 +82,13 @@ const ColumnSelector = ({
         <Divider />
 
         <Box
-          px={2}
-          py={1}
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
+          sx={{
+            px: 2,
+            py: 1,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
         >
           <Button size="small" onClick={handleSelectAll}>
             Select all
@@ -110,12 +112,13 @@ const ColumnSelector = ({
                 <Checkbox
                   size="small"
                   checked={visibleColumns.includes(column.key)}
-                  onChange={() => handleToggle(column.key)}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    handleToggle(column.key);
+                  }}
                 />
               }
-              label={
-                <Typography variant="body2">{column.label}</Typography>
-              }
+              label={<Typography variant="body2">{column.label}</Typography>}
             />
           </MenuItem>
         ))}

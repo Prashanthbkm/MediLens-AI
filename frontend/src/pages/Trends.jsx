@@ -353,16 +353,23 @@ export default function Trends() {
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        useFlexGap
+        sx={{
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "center" },
+          mb: 3,
+          width: "100%",
+        }}
       >
         <Box>
-          <Typography variant="h4" color={tokens.navy}>
+          <Typography
+            variant="h4"
+            sx={{ fontFamily: tokens.fontDisplay, fontWeight: 600, color: tokens.navyDeep }}
+          >
             Health trends
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography sx={{ color: tokens.inkMuted, mt: 0.4 }}>
             Explore changes in your medical test results over time.
           </Typography>
         </Box>
@@ -430,23 +437,22 @@ export default function Trends() {
           {/* Stats */}
           <Grid container spacing={2} sx={{ mb: 3 }}>
             {stats.map((item, idx) => (
-              <Grid item xs={6} sm={4} md={3} key={item.label}>
+              <Grid size={{ xs: 6, sm: 4, md: 3 }} key={item.label}>
                 <Box
                   className="stagger-item"
                   style={{ "--i": idx }}
                   sx={{ height: "100%" }}
                 >
-                  <Surface padding={2}>
+                  <Surface padding={2} className="hover-lift" sx={{ borderRadius: 3 }}>
                     <Stack
                       direction="row"
-                      justifyContent="space-between"
-                      alignItems="flex-start"
-                      sx={{ mb: 1 }}
+                      spacing={1}
+                      useFlexGap
+                      sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}
                     >
                       <Typography
                         variant="caption"
-                        color="text.secondary"
-                        fontWeight={500}
+                        sx={{ color: tokens.inkMuted, fontWeight: 500 }}
                       >
                         {item.label}
                       </Typography>
@@ -454,7 +460,7 @@ export default function Trends() {
                         sx={{
                           width: 26,
                           height: 26,
-                          borderRadius: 1,
+                          borderRadius: 1.5,
                           bgcolor: item.tint,
                           color: item.color,
                           display: "grid",
@@ -468,12 +474,12 @@ export default function Trends() {
 
                     <Typography
                       variant="h5"
-                      fontWeight={700}
-                      sx={{ color: tokens.navy }}
+                      className="tabular-nums"
+                      sx={{ fontWeight: 700, color: tokens.navyDeep }}
                     >
                       {item.value}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
                       {item.subtitle}
                     </Typography>
                   </Surface>
@@ -513,41 +519,39 @@ export default function Trends() {
           {/* Latest / previous / change */}
           {activeMetric && latest && (
             <Grid container spacing={2} sx={{ mb: 3 }}>
-              <Grid item xs={12} sm={4}>
-                <Surface padding={2.5}>
-                  <Typography variant="body2" color="text.secondary">
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Surface padding={2.5} className="hover-lift" sx={{ borderRadius: 3.5 }}>
+                  <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
                     Latest value
                   </Typography>
                   <Typography
                     variant="h4"
-                    fontWeight={700}
-                    color={tokens.navy}
-                    sx={{ mt: 0.5 }}
+                    className="tabular-nums"
+                    sx={{ fontWeight: 700, color: tokens.navyDeep, mt: 0.5 }}
                   >
                     {latest.value} {activeMetric.unit}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
                     {formatDate(latest.date)}
                   </Typography>
                 </Surface>
               </Grid>
 
-              <Grid item xs={12} sm={4}>
-                <Surface padding={2.5}>
-                  <Typography variant="body2" color="text.secondary">
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <Surface padding={2.5} className="hover-lift" sx={{ borderRadius: 3.5 }}>
+                  <Typography variant="body2" sx={{ color: tokens.inkMuted }}>
                     Previous value
                   </Typography>
                   <Typography
                     variant="h4"
-                    fontWeight={700}
-                    color={tokens.navy}
-                    sx={{ mt: 0.5 }}
+                    className="tabular-nums"
+                    sx={{ fontWeight: 700, color: tokens.navyDeep, mt: 0.5 }}
                   >
                     {previous
                       ? `${previous.value} ${activeMetric.unit}`
                       : "—"}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
                     {previous
                       ? formatDate(previous.date)
                       : "No earlier record"}
@@ -555,7 +559,7 @@ export default function Trends() {
                 </Surface>
               </Grid>
 
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <Surface padding={2.5}>
                   <Typography variant="body2" color="text.secondary">
                     Change from previous
@@ -563,9 +567,9 @@ export default function Trends() {
 
                   <Stack
                     direction="row"
-                    alignItems="center"
                     spacing={1}
-                    sx={{ mt: 0.5 }}
+                    useFlexGap
+                    sx={{ alignItems: "center", mt: 0.5 }}
                   >
                     {change === null ? (
                       <Minus size={22} color={tokens.inkSoft} />
@@ -701,7 +705,7 @@ export default function Trends() {
               spacing={2}
               sx={{ mt: 1.5, flexWrap: "wrap", rowGap: 1 }}
             >
-              <Stack direction="row" spacing={0.75} alignItems="center">
+              <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: "center" }}>
                 <Box
                   sx={{
                     width: 8,
@@ -714,7 +718,7 @@ export default function Trends() {
                   Reference range present
                 </Typography>
               </Stack>
-              <Stack direction="row" spacing={0.75} alignItems="center">
+              <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: "center" }}>
                 <Box
                   sx={{
                     width: 8,
@@ -755,9 +759,13 @@ export default function Trends() {
                   >
                     <Stack
                       direction={{ xs: "column", sm: "row" }}
-                      justifyContent="space-between"
-                      alignItems={{ xs: "flex-start", sm: "center" }}
                       spacing={1}
+                      useFlexGap
+                      sx={{
+                        justifyContent: "space-between",
+                        alignItems: { xs: "flex-start", sm: "center" },
+                        width: "100%",
+                      }}
                     >
                       <Box sx={{ minWidth: 0 }}>
                         <Typography
@@ -778,8 +786,8 @@ export default function Trends() {
                       <Stack
                         direction="row"
                         spacing={1}
-                        alignItems="center"
-                        flexWrap="wrap"
+                        useFlexGap
+                        sx={{ alignItems: "center", flexWrap: "wrap" }}
                       >
                         {point.manuallyReviewed && (
                           <Chip

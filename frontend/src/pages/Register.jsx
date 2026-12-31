@@ -18,6 +18,11 @@ import { ArrowLeft, CheckCircle2, FileText, LockKeyhole, Sparkles } from "lucide
 
 import BrandMark from "../components/common/BrandMark";
 import { useAuth } from "../context/AuthContext";
+import {
+  BACKEND_UNCONFIGURED_MESSAGE,
+  IS_BACKEND_CONFIGURED,
+  getGoogleOAuthUrl,
+} from "../services/config";
 import { tokens } from "/theme";
 
 const GoogleIcon = () => (
@@ -45,6 +50,11 @@ export default function Register() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+
+    if (!IS_BACKEND_CONFIGURED) {
+      setError(BACKEND_UNCONFIGURED_MESSAGE);
+      return;
+    }
 
     if (!fullName.trim()) {
       setError("Please enter your full name.");
@@ -91,9 +101,13 @@ export default function Register() {
   };
 
   const handleGoogleRegister = () => {
-    const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
-    const backendOrigin = apiBase.replace(/\/api\/?$/, "");
-    window.location.href = `${backendOrigin}/oauth2/authorization/google`;
+    setError("");
+    const oauthUrl = getGoogleOAuthUrl();
+    if (!oauthUrl) {
+      setError(BACKEND_UNCONFIGURED_MESSAGE);
+      return;
+    }
+    window.location.href = oauthUrl;
   };
 
   return (

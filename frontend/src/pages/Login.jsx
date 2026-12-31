@@ -19,6 +19,11 @@ import { ArrowLeft, CheckCircle2, LockKeyhole, ShieldCheck, Sparkles } from "luc
 
 import BrandMark from "../components/common/BrandMark";
 import { useAuth } from "../context/AuthContext";
+import {
+  BACKEND_UNCONFIGURED_MESSAGE,
+  IS_BACKEND_CONFIGURED,
+  getGoogleOAuthUrl,
+} from "../services/config";
 import { tokens } from "/theme";
 
 const GoogleIcon = () => (
@@ -45,10 +50,16 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
 
-  // Handle token from Google OAuth redirect
+  // Handle token or error from Google OAuth redirect
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const token = params.get("token");
+    const oauthError = params.get("error");
+
+    if (oauthError) {
+      setError("Google authentication failed or was cancelled. Please try again.");
+      return;
+    }
 
     if (token) {
       setOauthLoading(true);
@@ -63,6 +74,11 @@ export default function Login() {
     event.preventDefault();
     setError("");
     setSuccessMessage("");
+
+    if (!IS_BACKEND_CONFIGURED) {
+      setError(BACKEND_UNCONFIGURED_MESSAGE);
+      return;
+    }
 
     if (!email.trim()) {
       setError("Please enter your email address.");
@@ -93,9 +109,13 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    const apiBase = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
-    const backendOrigin = apiBase.replace(/\/api\/?$/, "");
-    window.location.href = `${backendOrigin}/oauth2/authorization/google`;
+    setError("");
+    const oauthUrl = getGoogleOAuthUrl();
+    if (!oauthUrl) {
+      setError(BACKEND_UNCONFIGURED_MESSAGE);
+      return;
+    }
+    window.location.href = oauthUrl;
   };
 
   return (

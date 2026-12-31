@@ -3,6 +3,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
@@ -25,6 +26,12 @@ import UploadReport from "./pages/UploadReport";
 import Trends from "./pages/Trends";
 import Settings from "./pages/Settings";
 
+// Backwards-compatible redirect for backends that return /oauth-success?token=...
+function OAuthSuccessRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/login${search}`} replace />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -34,6 +41,7 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/oauth-success" element={<OAuthSuccessRedirect />} />
 
           {/* Protected pages */}
           <Route element={<ProtectedRoute />}>

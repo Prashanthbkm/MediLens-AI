@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.UUID;
 
 @Component
@@ -50,13 +51,15 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
             Authentication authentication) throws IOException, ServletException {
 
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
-        String email = oAuth2User.getAttribute("email");
+        String rawEmail = oAuth2User.getAttribute("email");
         String name = oAuth2User.getAttribute("name");
 
-        if (email == null || email.isBlank()) {
+        if (rawEmail == null || rawEmail.isBlank()) {
             getRedirectStrategy().sendRedirect(request, response, primaryFrontendUrl + "/login?error=oauth_failed");
             return;
         }
+
+        String email = rawEmail.trim().toLowerCase(Locale.ROOT);
 
         String safeName = (name == null || name.isBlank())
                 ? email.substring(0, email.indexOf('@') > 0 ? email.indexOf('@') : email.length())

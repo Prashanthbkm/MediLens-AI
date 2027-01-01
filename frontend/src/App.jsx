@@ -9,6 +9,8 @@ import {
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import ErrorBoundary from "./components/common/ErrorBoundary";
+import ScrollToTop from "./components/common/ScrollToTop";
 
 // Public pages
 import LandingPage from "./pages/LandingPage";
@@ -34,60 +36,43 @@ function OAuthSuccessRedirect() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          {/* Public pages */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/oauth-success" element={<OAuthSuccessRedirect />} />
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ScrollToTop />
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+        <AuthProvider>
+          <Routes>
+            {/* Public pages */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/oauth-success" element={<OAuthSuccessRedirect />} />
 
-          {/* Protected pages */}
-          <Route element={<ProtectedRoute />}>
-            <Route element={<DashboardLayout />}>
-
-              {/* Dashboard */}
-              <Route path="/dashboard" element={<Dashboard />} />
-
-              {/* Upload Report */}
-              <Route path="/upload" element={<UploadReport />} />
-
-              {/* Processing Queue (From Sidebar) */}
-              <Route path="/processing" element={<ProcessingView />} />
-
-              {/* Processing View (Specific Report) */}
-              <Route path="/reports/:id/processing" element={<ProcessingView />} />
-
-              {/* Trends */}
-              <Route path="/trends" element={<Trends />} />
-
-              {/* Report History */}
-              <Route path="/reports" element={<ReportHistory />} />
-
-              {/* Report Details / Analysis Results */}
-              <Route path="/reports/:id" element={<ReportDetails />} />
-
-              {/* Extraction Review */}
-              <Route path="/reports/:id/review" element={<ExtractionReview />} />
-
-              {/* AI Chat (From Sidebar - no specific report selected yet) */}
-              <Route path="/chat" element={<ReportChat />} />
-
-              {/* AI Chat (From inside a specific report) */}
-              <Route path="/reports/:id/chat" element={<ReportChat />} />
-
-              {/* Settings and Privacy */}
-              <Route path="/settings" element={<Settings />} />
-
+            {/* Protected pages */}
+            <Route element={<ProtectedRoute />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/upload" element={<UploadReport />} />
+                <Route path="/processing" element={<ProcessingView />} />
+                <Route path="/reports/:id/processing" element={<ProcessingView />} />
+                <Route path="/trends" element={<Trends />} />
+                <Route path="/reports" element={<ReportHistory />} />
+                <Route path="/reports/:id" element={<ReportDetails />} />
+                <Route path="/reports/:id/review" element={<ExtractionReview />} />
+                <Route path="/chat" element={<ReportChat />} />
+                <Route path="/reports/:id/chat" element={<ReportChat />} />
+                <Route path="/settings" element={<Settings />} />
+              </Route>
             </Route>
-          </Route>
 
-          {/* Unknown URLs */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+            {/* Unknown URLs */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

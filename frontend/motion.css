@@ -1,12 +1,50 @@
 /* ================================================================
-   MediLens AI — Luxury Clinical Motion System
-   Calm, fluid, hardware-accelerated choreography.
-   Strictly honors prefers-reduced-motion.
+   MediLens AI — Luxury Clinical SaaS Motion & Print System
+   Fluid, hardware-accelerated choreography anchored to
+   Midnight Navy (#0B1F33), Clinical Teal (#0F8A83), and
+   subtle Champagne Gold (#B8965A). Honors prefers-reduced-motion.
    ================================================================ */
 
 /* ---------- Utility numeric clarity ---------- */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Accessible Skip-to-Content link ---------- */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #0B1F33;
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(11, 31, 51, 0.25);
+  transition: top 160ms ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+  outline: 2px solid #14A39B;
+  outline-offset: 2px;
+}
+
+/* ---------- Scroll progress hairline (Landing Page) ---------- */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 1500;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #0F8A83 0%, #14A39B 55%, #B8965A 100%);
+  pointer-events: none;
+  will-change: transform;
 }
 
 /* ---------- Page reveal ---------- */
@@ -47,7 +85,7 @@
 /* ---------- Staggered reveal for cards / rows ---------- */
 .stagger-item {
   animation: mlStaggerFade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
+  animation-delay: calc(var(--i, 0) * 52ms);
 }
 
 @keyframes mlStaggerFade {
@@ -134,6 +172,34 @@
   border-color: rgba(15, 138, 131, 0.38) !important;
 }
 
+/* ---------- Subtle interactive spotlight card ---------- */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(15, 138, 131, 0.08),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
 /* ---------- Specular sheen sweep for luxury primary CTAs ---------- */
 .btn-sheen {
   position: relative;
@@ -160,7 +226,7 @@
   transform: translateX(260%) skewX(-18deg);
 }
 
-/* ---------- Spinner animation (fixes Dashboard refresh icon) ---------- */
+/* ---------- Spinner animation ---------- */
 @keyframes spin {
   from {
     transform: rotate(0deg);
@@ -204,6 +270,57 @@
   }
 }
 
+/* ---------- Badge subtle pop ---------- */
+.badge-pop {
+  animation: mlBadgePop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mlBadgePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Animated route transition progress hairline ---------- */
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 1600;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.route-progress::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #0F8A83, #14A39B, #B8965A, transparent);
+  animation: mlRouteSlide 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mlRouteSlide {
+  from {
+    transform: translateX(-100%);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(260%);
+    opacity: 0;
+  }
+}
+
 /* ---------- AI typing indicator dots ---------- */
 .typing-dots {
   display: inline-flex;
@@ -238,7 +355,7 @@
   }
 }
 
-/* ---------- Tab panel switch fade ---------- */
+/* ---------- Tab / pipeline panel switch fade ---------- */
 .panel-swap {
   animation: mlPanelSwap 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -254,9 +371,40 @@
   }
 }
 
-/* ---------- Shimmer for luxury loading skeletons ---------- */
+/* ---------- Upload dropzone active breathing glow ---------- */
+.dropzone-active {
+  animation: mlDropGlow 1.6s ease-in-out infinite;
+}
+
+@keyframes mlDropGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(15, 138, 131, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(15, 138, 131, 0.22);
+  }
+}
+
+/* ---------- Luxury shimmer skeleton sweep ---------- */
 .MuiSkeleton-root {
   background-color: #E8F0F4 !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  animation: mlShimmer 1.6s ease-in-out infinite !important;
+}
+
+@keyframes mlShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* ---------- Subtle gold hairline accent ---------- */
@@ -274,7 +422,7 @@
 .range-fill {
   transform-origin: left center;
   animation: mlRangeFill 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--d, 0) * 110ms + 300ms);
+  animation-delay: calc(var(--d, 0) * 110ms + 260ms);
 }
 
 @keyframes mlRangeFill {
@@ -283,6 +431,44 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+/* ---------- Print-friendly report analysis (Blueprint FR-14) ---------- */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #102A43 !important;
+  }
+
+  .no-print,
+  .MuiDrawer-root,
+  .MuiAppBar-root,
+  .route-progress,
+  .scroll-progress-bar,
+  .skip-link {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .MuiCard-root,
+  .MuiPaper-root {
+    box-shadow: none !important;
+    break-inside: avoid;
+    border-color: #CBD5E1 !important;
+  }
+
+  .page-reveal,
+  .stagger-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -310,7 +496,11 @@
   .aurora-drift-slow,
   .range-fill,
   .panel-swap,
-  .hover-lift {
+  .hover-lift,
+  .dropzone-active,
+  .badge-pop,
+  .route-progress::after,
+  .MuiSkeleton-root {
     animation: none !important;
     transform: none !important;
     transition: none !important;

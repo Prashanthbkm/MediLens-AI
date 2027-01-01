@@ -16,6 +16,8 @@ import {
 
 import {
   Activity,
+  AlertTriangle,
+  CheckCircle2,
   TrendingUp,
   TrendingDown,
   Minus,
@@ -101,6 +103,16 @@ const getFlagColor = (flag) => {
     default:
       return "default";
   }
+};
+
+const getFlagIcon = (flag) => {
+  const value = normalizeFlag(flag);
+  if (value === "NORMAL") return <CheckCircle2 size={13} />;
+  if (value === "CRITICAL") return <AlertCircle size={13} />;
+  if (["LOW", "HIGH", "ABNORMAL", "BORDERLINE"].includes(value)) {
+    return <AlertTriangle size={13} />;
+  }
+  return <Minus size={13} />;
 };
 
 /* Blueprint §15: "No reference interval → mark not assessed" */
@@ -769,15 +781,23 @@ export default function Trends() {
                     >
                       <Box sx={{ minWidth: 0 }}>
                         <Typography
-                          fontWeight={600}
                           variant="body2"
-                          color={tokens.ink}
+                          className="tabular-nums"
+                          sx={{ fontWeight: 600, color: tokens.ink }}
                         >
                           {point.value} {activeMetric.unit}
+                          {point.referenceRange && (
+                            <Box
+                              component="span"
+                              sx={{ color: tokens.inkSoft, fontWeight: 400, ml: 1 }}
+                            >
+                              (Ref: {point.referenceRange})
+                            </Box>
+                          )}
                         </Typography>
                         <Typography
                           variant="caption"
-                          color="text.secondary"
+                          sx={{ color: tokens.inkSoft }}
                         >
                           {point.reportName} · {formatDate(point.date)}
                         </Typography>
@@ -792,6 +812,7 @@ export default function Trends() {
                         {point.manuallyReviewed && (
                           <Chip
                             size="small"
+                            icon={<CheckCircle2 size={12} />}
                             label="Reviewed"
                             color="success"
                             variant="outlined"
@@ -800,6 +821,7 @@ export default function Trends() {
                         {point.notAssessed ? (
                           <Chip
                             size="small"
+                            icon={<Minus size={12} />}
                             label="Not assessed"
                             variant="outlined"
                             sx={{
@@ -810,6 +832,7 @@ export default function Trends() {
                         ) : (
                           <Chip
                             size="small"
+                            icon={getFlagIcon(point.flag)}
                             label={point.flag}
                             color={getFlagColor(point.flag)}
                             variant="outlined"

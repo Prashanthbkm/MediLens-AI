@@ -10,12 +10,17 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
   Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
 
 import {
+  Globe,
   UserRound,
   Mail,
   ShieldCheck,
@@ -86,6 +91,25 @@ export default function Settings() {
   /* ---- account deletion dialog ---- */
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+
+  /* ---- local display language preference (no backend API change) ---- */
+  const [language, setLanguage] = useState(() => {
+    try {
+      return localStorage.getItem("medilens_preferred_language") || "English";
+    } catch {
+      return "English";
+    }
+  });
+
+  const handleLanguageChange = (nextLang) => {
+    setLanguage(nextLang);
+    try {
+      localStorage.setItem("medilens_preferred_language", nextLang);
+    } catch {
+      // ignore storage errors
+    }
+    showSnack(`Display preference saved (${nextLang}).`, "success");
+  };
 
   /* ---- snackbar ---- */
   const [snack, setSnack] = useState({
@@ -190,6 +214,36 @@ export default function Settings() {
               </Typography>
             </Box>
           </Stack>
+        </Stack>
+      </SettingsSection>
+
+      {/* ---------- Display Preferences ---------- */}
+      <SettingsSection
+        icon={Globe}
+        title="Display preferences"
+        description="Saved locally in this browser without changing your account API."
+      >
+        <Stack spacing={1.75}>
+          <FormControl size="small" sx={{ maxWidth: 300 }}>
+            <InputLabel id="preferred-language-label">Preferred language</InputLabel>
+            <Select
+              labelId="preferred-language-label"
+              value={language}
+              label="Preferred language"
+              onChange={(e) => handleLanguageChange(e.target.value)}
+            >
+              <MenuItem value="English">English</MenuItem>
+              <MenuItem value="Kannada">Kannada (planned)</MenuItem>
+              <MenuItem value="Hindi">Hindi (planned)</MenuItem>
+              <MenuItem value="Telugu">Telugu (planned)</MenuItem>
+              <MenuItem value="Tamil">Tamil (planned)</MenuItem>
+            </Select>
+          </FormControl>
+          <Typography variant="caption" sx={{ color: tokens.inkSoft, lineHeight: 1.6 }}>
+            AI explanations currently generate in English. Regional language
+            generation is planned on the backend roadmap while preserving
+            original extracted report values unchanged.
+          </Typography>
         </Stack>
       </SettingsSection>
 
@@ -370,7 +424,7 @@ export default function Settings() {
               Language support
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.ink }}>
-              English
+              {language}
             </Typography>
           </Stack>
         </Stack>

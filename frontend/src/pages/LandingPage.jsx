@@ -32,6 +32,8 @@ import {
 import { Link as RouterLink } from "react-router-dom";
 import BrandMark from "../components/common/BrandMark";
 import Surface from "../components/common/Surface";
+import PipelineExplorer from "../components/landing/PipelineExplorer";
+import LandingFaq from "../components/landing/LandingFaq";
 import useScrollReveal from "../hooks/useScrollReveal";
 import { tokens } from "/theme";
 
@@ -595,15 +597,27 @@ function Eyebrow({ children, dark = false }) {
 export default function LandingPage() {
   const pageRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useScrollReveal(pageRef);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 18);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, y / max) : 0);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const handleSpotlightMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+    event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  };
 
   return (
     <Box
@@ -616,6 +630,13 @@ export default function LandingPage() {
         overflowX: "clip",
       }}
     >
+      {/* Top scroll progress hairline */}
+      <Box
+        className="scroll-progress-bar"
+        aria-hidden="true"
+        sx={{ transform: `scaleX(${scrollProgress})` }}
+      />
+
       {/* ---------- Sticky Luxury Glass Navbar ---------- */}
       <AppBar
         position="sticky"
@@ -651,8 +672,9 @@ export default function LandingPage() {
             >
               {[
                 { label: "Features", href: "#features" },
-                { label: "How it works", href: "#workflow" },
-                { label: "Safety", href: "#safety" },
+                { label: "Pipeline", href: "#pipeline" },
+                { label: "Workflow", href: "#workflow" },
+                { label: "FAQ", href: "#faq" },
               ].map((link) => (
                 <Button
                   key={link.href}
@@ -707,7 +729,7 @@ export default function LandingPage() {
       </AppBar>
 
       {/* ---------- Main content landmark ---------- */}
-      <Box component="main">
+      <Box component="main" id="main-content" tabIndex={-1} sx={{ outline: "none" }}>
         {/* ---------- Hero ---------- */}
         <Box
           sx={{
@@ -1010,8 +1032,9 @@ export default function LandingPage() {
                   <Grid size={{ xs: 12, sm: 6, md: 4 }} key={feature.title}>
                     <Surface
                       padding={3.5}
-                      className="hover-lift scroll-reveal"
+                      className="hover-lift spotlight-card scroll-reveal"
                       style={{ "--d": idx % 3 }}
+                      onMouseMove={handleSpotlightMove}
                       sx={{
                         borderRadius: 4,
                         border: `1px solid ${tokens.border}`,
@@ -1069,6 +1092,53 @@ export default function LandingPage() {
                 );
               })}
             </Grid>
+          </Container>
+        </Box>
+
+        {/* ---------- Interactive Architecture & AI Pipeline ---------- */}
+        <Box
+          id="pipeline"
+          sx={{
+            py: { xs: 9, md: 13 },
+            bgcolor: "#F7FAFB",
+            borderTop: `1px solid ${tokens.borderSubtle}`,
+          }}
+        >
+          <Container maxWidth="lg">
+            <Box className="scroll-reveal" sx={{ textAlign: "center", mb: { xs: 5, md: 7 } }}>
+              <Eyebrow>
+                <Layers size={13} /> Engineered for trustworthiness
+              </Eyebrow>
+              <Typography
+                variant="h2"
+                sx={{
+                  fontFamily: tokens.fontDisplay,
+                  fontWeight: 600,
+                  color: tokens.navyDeep,
+                  fontSize: { xs: 30, md: 42 },
+                  letterSpacing: "-0.025em",
+                }}
+              >
+                Inside the MediLens pipeline
+              </Typography>
+              <Typography
+                sx={{
+                  mt: 1.75,
+                  maxWidth: 620,
+                  mx: "auto",
+                  color: tokens.inkMuted,
+                  fontSize: { xs: 15, md: 16.5 },
+                  lineHeight: 1.72,
+                }}
+              >
+                Explore how every document moves from secure intake to grounded
+                educational insights with strict architectural boundaries.
+              </Typography>
+            </Box>
+
+            <Box className="scroll-reveal">
+              <PipelineExplorer />
+            </Box>
           </Container>
         </Box>
 
@@ -1350,6 +1420,41 @@ export default function LandingPage() {
                 </Box>
               </Grid>
             </Grid>
+          </Container>
+        </Box>
+
+        {/* ---------- FAQ ---------- */}
+        <Box
+          id="faq"
+          sx={{
+            py: { xs: 9, md: 12 },
+            bgcolor: tokens.bg,
+            borderTop: `1px solid ${tokens.borderSubtle}`,
+          }}
+        >
+          <Container maxWidth="lg">
+            <Box className="scroll-reveal" sx={{ textAlign: "center", mb: { xs: 5, md: 7 } }}>
+              <Eyebrow>Common questions</Eyebrow>
+              <Typography
+                variant="h2"
+                sx={{
+                  fontFamily: tokens.fontDisplay,
+                  fontWeight: 600,
+                  color: tokens.navyDeep,
+                  fontSize: { xs: 30, md: 42 },
+                  letterSpacing: "-0.025em",
+                }}
+              >
+                Frequently asked questions
+              </Typography>
+              <Typography sx={{ mt: 1.5, color: tokens.inkMuted, fontSize: 16 }}>
+                Honest answers about safety, extraction, privacy, and how the platform works.
+              </Typography>
+            </Box>
+
+            <Box className="scroll-reveal">
+              <LandingFaq />
+            </Box>
           </Container>
         </Box>
 

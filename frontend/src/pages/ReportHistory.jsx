@@ -25,6 +25,8 @@ import {
 } from "@mui/material";
 
 import {
+  CheckCircle2,
+  Clock,
   RefreshCw,
   FileText,
   Trash2,
@@ -65,10 +67,17 @@ const formatFileSize = (bytes) => {
 
 const getStatusColor = (status) => {
   const value = String(status || "").toUpperCase();
-  if (value.includes("COMPLETE") || value.includes("SUCCESS")) return "success";
+  if (value.includes("COMPLETE") || value.includes("SUCCESS") || value.includes("EXTRACT") || value.includes("PROCESSED")) return "success";
   if (value.includes("FAIL") || value.includes("ERROR")) return "error";
-  if (value.includes("PROCESS") || value.includes("PENDING")) return "warning";
+  if (value.includes("PROCESS") || value.includes("PENDING") || value.includes("UPLOAD")) return "warning";
   return "default";
+};
+
+const getStatusIcon = (status) => {
+  const color = getStatusColor(status);
+  if (color === "success") return <CheckCircle2 size={13} />;
+  if (color === "error") return <AlertTriangle size={13} />;
+  return <Clock size={13} />;
 };
 
 /* ---------- page ---------- */
@@ -372,6 +381,7 @@ export default function ReportHistory() {
                     <TableCell>
                       <Chip
                         size="small"
+                        icon={getStatusIcon(report.processingStatus)}
                         label={report.processingStatus || "UPLOADED"}
                         color={getStatusColor(report.processingStatus)}
                         variant="outlined"

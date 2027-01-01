@@ -22,7 +22,10 @@ import {
 import {
   ArrowLeft,
   Bot,
+  Check,
+  Copy,
   FileText,
+  Printer,
   RefreshCw,
   Sparkles,
   Activity,
@@ -139,6 +142,18 @@ export default function ReportDetails() {
   const [reviewDraft, setReviewDraft] = useState(null);
   const [reviewNotice, setReviewNotice] = useState("");
   const [savingReview, setSavingReview] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const handleCopySummary = async () => {
+    if (!summary?.summary) return;
+    try {
+      await navigator.clipboard.writeText(summary.summary);
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   /* ---------- data loading ---------- */
 
@@ -566,6 +581,7 @@ export default function ReportDetails() {
         <Stack
           direction="row"
           useFlexGap
+          className="no-print"
           sx={{ flexWrap: "wrap", gap: 1, alignSelf: { xs: "flex-start", sm: "flex-end" }, pb: 0.5, flexShrink: 0 }}
         >
           <Button
@@ -575,6 +591,19 @@ export default function ReportDetails() {
             onClick={() => navigate(`/reports/${id}/review`)}
           >
             Review extracted values
+          </Button>
+
+          <Button
+            variant="outlined"
+            startIcon={<Printer size={16} />}
+            onClick={() => window.print()}
+            sx={{
+              borderColor: tokens.border,
+              color: tokens.navy,
+              "&:hover": { borderColor: tokens.teal, color: tokens.tealDark },
+            }}
+          >
+            Print
           </Button>
 
           <ExportReport onExport={handleExport} disabled={downloading} />
@@ -710,7 +739,7 @@ export default function ReportDetails() {
       </Grid>
 
       {/* Processing actions */}
-      <Surface sx={{ mb: 3 }}>
+      <Surface className="no-print" sx={{ mb: 3 }}>
         <SectionHeader
           title="Report processing"
           subtitle="Extract structured test results and generate AI insights from your uploaded report."
@@ -1186,19 +1215,28 @@ export default function ReportDetails() {
             title="AI medical report summary"
             subtitle="Educational summary based on the extracted report data."
             action={
-              <Box
-                sx={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 1.5,
-                  bgcolor: tokens.tealTint,
-                  color: tokens.teal,
-                  display: "grid",
-                  placeItems: "center",
-                }}
-              >
-                <Sparkles size={17} />
-              </Box>
+              <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center" }}>
+                <Chip
+                  size="small"
+                  icon={<Sparkles size={12} />}
+                  label="AI-generated · Educational"
+                  sx={{
+                    bgcolor: tokens.tealTint,
+                    color: tokens.tealDark,
+                    "& .MuiChip-icon": { color: tokens.tealDark },
+                  }}
+                />
+                <Button
+                  size="small"
+                  variant="outlined"
+                  className="no-print"
+                  startIcon={copiedSummary ? <Check size={14} /> : <Copy size={14} />}
+                  onClick={handleCopySummary}
+                  sx={{ borderColor: tokens.border, color: tokens.navy }}
+                >
+                  {copiedSummary ? "Copied" : "Copy"}
+                </Button>
+              </Stack>
             }
           />
 

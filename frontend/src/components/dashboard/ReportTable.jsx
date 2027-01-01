@@ -20,6 +20,7 @@ import {
 import SearchIcon from "@mui/icons-material/Search";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 
 import ColumnSelector from "./ColumnSelector";
 import Surface from "../common/Surface";
@@ -233,6 +234,15 @@ export default function ReportTable({
                       <TableCell>
                         <Chip
                           size="small"
+                          icon={
+                            status.color === "success" ? (
+                              <CheckCircle2 size={12} />
+                            ) : status.color === "error" ? (
+                              <AlertTriangle size={12} />
+                            ) : (
+                              <Clock size={12} />
+                            )
+                          }
                           label={status.label}
                           color={status.color}
                           variant="outlined"

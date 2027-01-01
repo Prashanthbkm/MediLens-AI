@@ -22,6 +22,8 @@ import {
 import {
   ArrowLeft,
   Bot,
+  Check,
+  Copy,
   FileText,
   RefreshCw,
   Send,
@@ -168,6 +170,19 @@ export default function ReportChat() {
   const [indexError, setIndexError] = useState("");
   const [chatError, setChatError] = useState("");
   const [indexed, setIndexed] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleCopy = async (messageId, text) => {
+    try {
+      await navigator.clipboard.writeText(text || "");
+      setCopiedId(messageId);
+      setTimeout(() => {
+        setCopiedId((prev) => (prev === messageId ? null : prev));
+      }, 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   // IF NO ID: Fetch reports so user can select one
   useEffect(() => {
@@ -602,7 +617,47 @@ export default function ReportChat() {
                   }}
                 >
                   {message.role === "assistant" ? (
-                    <MarkdownAnswer content={message.content} />
+                    <>
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          mb: 1.25,
+                          pb: 0.9,
+                          borderBottom: `1px solid ${tokens.borderSubtle}`,
+                        }}
+                      >
+                        <Chip
+                          size="small"
+                          icon={<Sparkles size={11} />}
+                          label="AI-generated · Educational"
+                          sx={{
+                            height: 20,
+                            fontSize: "0.66rem",
+                            bgcolor: tokens.tealTint,
+                            color: tokens.tealDark,
+                            "& .MuiChip-icon": { color: tokens.tealDark, ml: 0.6 },
+                          }}
+                        />
+
+                        <IconButton
+                          size="small"
+                          onClick={() => handleCopy(message.id, message.content)}
+                          aria-label="Copy AI response"
+                          sx={{
+                            color: copiedId === message.id ? tokens.normal : tokens.inkSoft,
+                            width: 26,
+                            height: 26,
+                          }}
+                        >
+                          {copiedId === message.id ? <Check size={14} /> : <Copy size={14} />}
+                        </IconButton>
+                      </Stack>
+                      <MarkdownAnswer content={message.content} />
+                    </>
                   ) : (
                     <Typography
                       variant="body2"

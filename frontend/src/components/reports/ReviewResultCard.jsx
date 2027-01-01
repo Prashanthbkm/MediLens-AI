@@ -1,10 +1,12 @@
-import { Box, Typography, Chip, Divider, Stack, Button } from "@mui/material";
+import { Box, Typography, Chip, Divider, Stack, Button, Tooltip } from "@mui/material";
 import {
   CheckCircle2,
   AlertTriangle,
   AlertCircle,
   HelpCircle,
   Info,
+  PencilLine,
+  FileSearch,
 } from "lucide-react";
 
 import Surface from "../common/Surface";
@@ -21,11 +23,16 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
     resultFlag = "",
     confidence,
     manuallyReviewed,
+    originalNumericValue,
+    originalTextValue,
+    originalUnit,
+    originalReferenceRange,
   } = result;
 
   const flag = String(resultFlag || "").toUpperCase();
 
   const isCritical = flag.includes("CRITICAL");
+  const isBorderline = flag.includes("BORDERLINE");
   const isAbnormal =
     isCritical ||
     flag.includes("HIGH") ||
@@ -35,7 +42,7 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
 
   const statusColor = isCritical
     ? "error"
-    : isAbnormal
+    : isBorderline || isAbnormal
       ? "warning"
       : isNormal
         ? "success"
@@ -43,7 +50,7 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
 
   const StatusIcon = isCritical
     ? AlertCircle
-    : isAbnormal
+    : isBorderline || isAbnormal
       ? AlertTriangle
       : isNormal
         ? CheckCircle2
@@ -63,11 +70,28 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
       ? `${numericValue} ${unit}`.trim()
       : textValue || "Not available";
 
+  const originalDisplay =
+    originalNumericValue !== null && originalNumericValue !== undefined
+      ? `${originalNumericValue} ${originalUnit || unit || ""}`.trim()
+      : originalTextValue || "";
+
+  const valueChanged =
+    Boolean(manuallyReviewed) &&
+    Boolean(originalDisplay) &&
+    originalDisplay !== displayValue;
+
+  const rangeChanged =
+    Boolean(manuallyReviewed) &&
+    Boolean(originalReferenceRange) &&
+    originalReferenceRange !== referenceRange;
+
   const valueColor = isCritical
     ? tokens.critical
     : isAbnormal
       ? tokens.abnormal
-      : tokens.navy;
+      : isBorderline
+        ? tokens.borderline
+        : tokens.navyDeep;
 
   return (
     <Surface
@@ -77,7 +101,7 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        minHeight: 255,
+        minHeight: 270,
         borderRadius: 3.5,
       }}
     >
@@ -98,9 +122,44 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
             {testName}
           </Typography>
 
-          <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
-            Medical test result
-          </Typography>
+          {/* Origin chip distinguishing extracted fact vs user-corrected value (Blueprint §13) */}
+          <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: "center", mt: 0.4 }}>
+            {manuallyReviewed ? (
+              <Tooltip
+                title={
+                  valueChanged
+                    ? `Original extracted value: ${originalDisplay}`
+                    : "Verified by user review"
+                }
+              >
+                <Chip
+                  size="small"
+                  icon={<PencilLine size={11} />}
+                  label="User-reviewed"
+                  sx={{
+                    height: 19,
+                    fontSize: "0.66rem",
+                    bgcolor: tokens.normalTint,
+                    color: tokens.normal,
+                    "& .MuiChip-icon": { color: tokens.normal, ml: 0.6 },
+                  }}
+                />
+              </Tooltip>
+            ) : (
+              <Chip
+                size="small"
+                icon={<FileSearch size={11} />}
+                label="Extracted"
+                sx={{
+                  height: 19,
+                  fontSize: "0.66rem",
+                  bgcolor: tokens.bg,
+                  color: tokens.inkSoft,
+                  "& .MuiChip-icon": { color: tokens.inkSoft, ml: 0.6 },
+                }}
+              />
+            )}
+          </Stack>
         </Box>
 
         <Chip
@@ -116,7 +175,7 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
       <Divider sx={{ my: 2 }} />
 
       {/* Value */}
-      <Box sx={{ mb: 2 }}>
+      <Box sx={{ mb: 1.75 }}>
         <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
           Result value
         </Typography>
@@ -134,6 +193,18 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
         >
           {displayValue}
         </Typography>
+
+        {valueChanged && (
+          <Typography
+            variant="caption"
+            sx={{ color: tokens.inkSoft, display: "block", mt: 0.4 }}
+          >
+            Original:{" "}
+            <Box component="span" sx={{ textDecoration: "line-through" }}>
+              {originalDisplay}
+            </Box>
+          </Typography>
+        )}
       </Box>
 
       {/* Reference range */}
@@ -144,10 +215,16 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
 
         <Typography
           variant="body2"
-          sx={{ fontWeight: 500, color: tokens.ink, mt: 0.5 }}
+          sx={{ fontWeight: 500, color: tokens.ink, mt: 0.35 }}
         >
-          {referenceRange || "—"}
+          {referenceRange || "Not provided"}
         </Typography>
+
+        {rangeChanged && (
+          <Typography variant="caption" sx={{ color: tokens.inkSoft, display: "block", mt: 0.25 }}>
+            Original range: {originalReferenceRange}
+          </Typography>
+        )}
       </Box>
 
       {/* Confidence */}
@@ -158,45 +235,35 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
         </>
       )}
 
-      {/* Actions Footer */}
+      {/* Actions Footer — keep Explain available even after manual review */}
       <Divider sx={{ my: 2 }} />
       <Stack
         direction="row"
         spacing={1}
         useFlexGap
+        className="no-print"
         sx={{ justifyContent: "space-between", alignItems: "center", width: "100%" }}
       >
-        {/* LEFT SIDE: Reviewed Chip or Explain Button */}
         <Box>
-          {manuallyReviewed ? (
-            <Chip
+          {onExplain && (
+            <Button
               size="small"
-              color="success"
-              variant="outlined"
-              label="Reviewed"
-            />
-          ) : (
-            onExplain && (
-              <Button
-                size="small"
-                variant="text"
-                startIcon={<Info size={14} />}
-                onClick={() => onExplain(result)}
-                sx={{
-                  color: tokens.tealDark,
-                  bgcolor: tokens.tealTint,
-                  "&:hover": {
-                    bgcolor: "rgba(15,138,131,0.16)",
-                  },
-                }}
-              >
-                Explain
-              </Button>
-            )
+              variant="text"
+              startIcon={<Info size={14} />}
+              onClick={() => onExplain(result)}
+              sx={{
+                color: tokens.tealDark,
+                bgcolor: tokens.tealTint,
+                "&:hover": {
+                  bgcolor: "rgba(15,138,131,0.16)",
+                },
+              }}
+            >
+              Explain
+            </Button>
           )}
         </Box>
 
-        {/* RIGHT SIDE: Review Button */}
         {onReview && (
           <Button
             size="small"
@@ -212,7 +279,7 @@ export default function ReviewResultCard({ result = {}, onReview, onExplain }) {
               },
             }}
           >
-            Review
+            {manuallyReviewed ? "Edit" : "Review"}
           </Button>
         )}
       </Stack>

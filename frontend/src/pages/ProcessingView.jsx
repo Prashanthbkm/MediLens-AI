@@ -361,6 +361,13 @@ export default function ProcessingView() {
   const completed = isExtractionComplete(status);
   const failed = isProcessingFailed(status);
 
+  const completedStagesCount = PROCESSING_STAGES.filter(
+    (s) => getStageState(s.getValue(report)) === "completed"
+  ).length;
+  const stageProgressPct = Math.round(
+    (completedStagesCount / PROCESSING_STAGES.length) * 100
+  );
+
   const handleContinue = () => navigate(`/reports/${id}/review`);
   const handleRetry = () => loadReportStatus(true);
 
@@ -470,24 +477,38 @@ export default function ProcessingView() {
         {/* Progress bar */}
         {!loading && !failed && (
           <Box sx={{ mb: 4 }}>
-            <Typography
-              variant="body2"
-              fontWeight={600}
-              color={tokens.ink}
-              sx={{ mb: 1 }}
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}
             >
-              Report extraction status
-            </Typography>
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 600, color: tokens.ink }}
+              >
+                Stage progress ({completedStagesCount} / {PROCESSING_STAGES.length})
+              </Typography>
+              <Chip
+                size="small"
+                label={completed ? "100% Complete" : "Auto-checking every 3s"}
+                sx={{
+                  bgcolor: completed ? tokens.normalTint : tokens.tealTint,
+                  color: completed ? tokens.normal : tokens.tealDark,
+                  fontSize: "0.7rem",
+                }}
+              />
+            </Stack>
 
             <LinearProgress
-              variant={completed ? "determinate" : "indeterminate"}
-              value={completed ? 100 : undefined}
+              variant={completed ? "determinate" : stageProgressPct > 0 ? "determinate" : "indeterminate"}
+              value={completed ? 100 : stageProgressPct > 0 ? stageProgressPct : undefined}
               sx={{
                 height: 8,
                 borderRadius: 4,
                 backgroundColor: tokens.bgSubtle,
                 "& .MuiLinearProgress-bar": {
-                  bgcolor: tokens.teal,
+                  background: `linear-gradient(90deg, ${tokens.teal}, ${tokens.tealBright})`,
                   borderRadius: 4,
                 },
               }}
@@ -495,12 +516,11 @@ export default function ProcessingView() {
 
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ display: "block", mt: 1 }}
+              sx={{ display: "block", mt: 1, color: tokens.inkSoft }}
             >
               {completed
-                ? "PDF text extraction has finished."
-                : "Waiting for the backend processing status."}
+                ? "PDF text extraction has finished. You can review values now."
+                : "Safe polling — refreshing never duplicates your report."}
             </Typography>
           </Box>
         )}
@@ -537,7 +557,17 @@ export default function ProcessingView() {
                   ) : stageState === "failed" ? (
                     <AlertCircle size={22} color={tokens.abnormal} />
                   ) : stageState === "active" ? (
-                    <CircularProgress size={20} sx={{ color: tokens.teal }} />
+                    <Box
+                      className="status-pulse"
+                      sx={{
+                        width: 14,
+                        height: 14,
+                        m: 0.5,
+                        borderRadius: "50%",
+                        bgcolor: tokens.teal,
+                        color: tokens.teal,
+                      }}
+                    />
                   ) : (
                     <Circle size={22} color={tokens.inkFaint} />
                   )}

@@ -173,6 +173,7 @@ export default function UploadReport() {
 
       {/* ---------- Dropzone ---------- */}
       <Box
+        className={dragging ? "dropzone-active" : undefined}
         onDragOver={(event) => {
           event.preventDefault();
           if (!uploading) setDragging(true);
@@ -281,16 +282,27 @@ export default function UploadReport() {
 
             <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               <Typography
-                fontWeight={600}
                 noWrap
                 color={tokens.navy}
                 title={selectedFile.name}
+                sx={{ fontWeight: 600 }}
               >
                 {selectedFile.name}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {formatFileSize(selectedFile.size)}
+              <Typography variant="caption" color="text.secondary" className="tabular-nums">
+                {formatFileSize(selectedFile.size)} of 10 MB limit
               </Typography>
+              <LinearProgress
+                variant="determinate"
+                value={Math.min(100, (selectedFile.size / MAX_FILE_SIZE) * 100)}
+                sx={{
+                  mt: 0.85,
+                  height: 5,
+                  maxWidth: 260,
+                  bgcolor: tokens.bgSubtle,
+                  "& .MuiLinearProgress-bar": { bgcolor: tokens.teal },
+                }}
+              />
             </Box>
 
             <CheckCircle2 size={19} color={tokens.normal} />
@@ -480,6 +492,53 @@ export default function UploadReport() {
           </Stack>
         </Surface>
       </Stack>
+
+      {/* ---------- What happens next strip ---------- */}
+      <Surface padding={2.5} sx={{ mt: 3 }}>
+        <Typography
+          variant="overline"
+          sx={{ color: tokens.gold, letterSpacing: "0.12em", mb: 1.5, display: "block" }}
+        >
+          What happens after upload
+        </Typography>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" },
+            gap: 2,
+          }}
+        >
+          {[
+            { step: "01", title: "Secure intake", desc: "Validated PDF stored privately" },
+            { step: "02", title: "Text & OCR", desc: "PDFBox with Tesseract fallback" },
+            { step: "03", title: "Review values", desc: "Correct uncertain fields safely" },
+            { step: "04", title: "Explain & chat", desc: "Grounded educational insights" },
+          ].map((item) => (
+            <Box
+              key={item.step}
+              sx={{
+                p: 1.5,
+                borderRadius: 2.5,
+                bgcolor: tokens.bg,
+                border: `1px solid ${tokens.borderSubtle}`,
+              }}
+            >
+              <Typography
+                className="tabular-nums"
+                sx={{ fontSize: "0.7rem", fontWeight: 700, color: tokens.tealDark, mb: 0.35 }}
+              >
+                STEP {item.step}
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600, color: tokens.navy }}>
+                {item.title}
+              </Typography>
+              <Typography variant="caption" sx={{ color: tokens.inkSoft }}>
+                {item.desc}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      </Surface>
 
       {/* ---------- Disclaimer ---------- */}
       <Alert

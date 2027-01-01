@@ -35,6 +35,7 @@ import Surface from "../components/common/Surface";
 import PipelineExplorer from "../components/landing/PipelineExplorer";
 import LandingFaq from "../components/landing/LandingFaq";
 import useScrollReveal from "../hooks/useScrollReveal";
+import { wakeBackend } from "../services/config";
 import { tokens } from "/theme";
 
 /* ---------- content ---------- */
@@ -600,6 +601,11 @@ export default function LandingPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useScrollReveal(pageRef);
+
+  // Quietly warm up the deployed backend while visitors explore the landing page
+  useEffect(() => {
+    wakeBackend();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {

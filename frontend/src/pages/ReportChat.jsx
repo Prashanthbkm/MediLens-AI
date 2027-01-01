@@ -38,12 +38,23 @@ import { tokens } from "/theme";
 
 /* ---------- helpers ---------- */
 
-const getErrorMessage = (error) =>
-  error.response?.data?.message ||
-  error.response?.data?.error ||
-  error.response?.data?.detail ||
-  error.message ||
-  "Something went wrong. Please try again.";
+const getErrorMessage = (error) => {
+  const raw =
+    error.response?.data?.message ||
+    error.response?.data?.error ||
+    error.response?.data?.detail ||
+    error.message ||
+    "Something went wrong. Please try again.";
+
+  const text = String(raw);
+  if (text.includes("404") || text.includes("Not Found")) {
+    return "The AI assistant endpoint could not be reached (HTTP 404). Please verify that the MediLens AI service is deployed and AI_SERVICE_URL points to its root URL without a trailing slash or /api suffix.";
+  }
+  if (text.includes("502") || text.includes("503") || text.includes("timeout")) {
+    return "The AI service is currently waking up or temporarily unavailable. Please wait a moment and click Retry.";
+  }
+  return text;
+};
 
 const unwrap = (response) => response?.data ?? response;
 

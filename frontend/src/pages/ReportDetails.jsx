@@ -50,6 +50,7 @@ import {
 import {
   generateReportSummary,
   explainTestResult,
+  generateAiTestExplanation,
 } from "../services/aiService";
 
 import ConfidenceIndicator from "../components/reports/ConfidenceIndicator";
@@ -137,6 +138,9 @@ export default function ReportDetails() {
   const [selectedTest, setSelectedTest] = useState(null);
   const [testExplanation, setTestExplanation] = useState(null);
   const [explainingTest, setExplainingTest] = useState(false);
+  const [explanationMode, setExplanationMode] = useState("rule");
+  const [aiTestExplanation, setAiTestExplanation] = useState(null);
+  const [loadingAiExplanation, setLoadingAiExplanation] = useState(false);
 
   const [reviewingTest, setReviewingTest] = useState(null);
   const [reviewDraft, setReviewDraft] = useState(null);
@@ -310,7 +314,9 @@ export default function ReportDetails() {
   const handleExplainTest = async (test) => {
     try {
       setSelectedTest(test);
+      setExplanationMode("rule");
       setTestExplanation(null);
+      setAiTestExplanation(null);
       setExplainingTest(true);
 
       const response = await explainTestResult(id, test);
@@ -324,10 +330,28 @@ export default function ReportDetails() {
     }
   };
 
+  const handleLoadAiExplanation = async () => {
+    if (!selectedTest) return;
+    setExplanationMode("ai");
+    if (aiTestExplanation && !aiTestExplanation.error) return;
+    try {
+      setLoadingAiExplanation(true);
+      const response = await generateAiTestExplanation(id, selectedTest);
+      const result = response?.data ?? response;
+      setAiTestExplanation(result);
+    } catch (err) {
+      setAiTestExplanation({ error: getErrorMessage(err) });
+    } finally {
+      setLoadingAiExplanation(false);
+    }
+  };
+
   const handleCloseExplanation = () => {
-    if (explainingTest) return;
+    if (explainingTest || loadingAiExplanation) return;
     setSelectedTest(null);
     setTestExplanation(null);
+    setAiTestExplanation(null);
+    setExplanationMode("rule");
   };
 
   const handleOpenReview = (test) => {
@@ -1124,9 +1148,114 @@ export default function ReportDetails() {
                 />
               </Paper>
 
-              <Divider sx={{ my: 2 }} />
+              {/* Mode switcher: Instant Rule Guide vs Real Groq LLM */}
+              <Box
+                role="tablist"
+                aria-label="Explanation mode"
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 0.5,
+                  p: 0.5,
+                  my: 2,
+                  borderRadius: 2.5,
+                  bgcolor: tokens.bg,
+                  border: `1px solid ${tokens.borderSubtle}`,
+                }}
+              >
+                {[
+                  { id: "rule", label: "Quick Guide" },
+                  { id: "ai", label: "AI Explanation (LLM)" },
+                ].map((tab) => {
+                  const active = explanationMode === tab.id;
+                  return (
+                    <Box
+                      key={tab.id}
+                      component="button"
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() =>
+                        tab.id === "ai"
+                          ? handleLoadAiExplanation()
+                          : setExplanationMode("rule")
+                      }
+                      sx={{
+                        border: "none",
+                        cursor: "pointer",
+                        py: 0.85,
+                        px: 1.25,
+                        borderRadius: 2,
+                        fontFamily: tokens.fontBody,
+                        fontSize: "0.8rem",
+                        fontWeight: 600,
+                        color: active ? tokens.navyDeep : tokens.inkSoft,
+                        bgcolor: active ? tokens.surface : "transparent",
+                        boxShadow: active ? tokens.shadowXs : "none",
+                        transition: `all ${tokens.motionFast}ms ${tokens.easeLuxury}`,
+                      }}
+                    >
+                      {tab.label}
+                    </Box>
+                  );
+                })}
+              </Box>
 
-              {explainingTest ? (
+              {explanationMode === "ai" ? (
+                loadingAiExplanation ? (
+                  <Box sx={{ py: 5, textAlign: "center" }}>
+                    <CircularProgress size={26} sx={{ color: tokens.teal }} />
+                    <Typography sx={{ mt: 1.5, color: tokens.inkMuted }}>
+                      Generating personalized AI explanation…
+                    </Typography>
+                  </Box>
+                ) : aiTestExplanation?.error ? (
+                  <Alert
+                    severity="error"
+                    action={
+                      <Button color="inherit" size="small" onClick={() => { setAiTestExplanation(null); handleLoadAiExplanation(); }}>
+                        Retry
+                      </Button>
+                    }
+                  >
+                    {aiTestExplanation.error}
+                  </Alert>
+                ) : aiTestExplanation ? (
+                  <Box className="panel-swap">
+                    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: "center", mb: 1.25 }}>
+                      <Chip
+                        size="small"
+                        icon={<Sparkles size={11} />}
+                        label="AI-generated · Educational"
+                        sx={{
+                          bgcolor: tokens.tealTint,
+                          color: tokens.tealDark,
+                          "& .MuiChip-icon": { color: tokens.tealDark },
+                        }}
+                      />
+                    </Stack>
+                    <Typography sx={{ lineHeight: 1.78, whiteSpace: "pre-wrap", color: tokens.ink }}>
+                      {aiTestExplanation.ai_explanation ||
+                        aiTestExplanation.explanation ||
+                        "No AI explanation was returned."}
+                    </Typography>
+                    <Alert
+                      severity="warning"
+                      sx={{
+                        mt: 3,
+                        bgcolor: tokens.borderlineTint,
+                        color: tokens.ink,
+                        "& .MuiAlert-icon": { color: tokens.borderline },
+                      }}
+                    >
+                      <Typography variant="body2">
+                        {aiTestExplanation.disclaimer ||
+                          "This AI explanation is for educational purposes only. It is not a diagnosis or treatment recommendation. Consult a qualified healthcare professional."}
+                      </Typography>
+                    </Alert>
+                  </Box>
+                ) : null
+              ) : explainingTest ? (
                 <Box sx={{ py: 5, textAlign: "center" }}>
                   <CircularProgress size={26} sx={{ color: tokens.teal }} />
                   <Typography sx={{ mt: 1.5 }} color="text.secondary">

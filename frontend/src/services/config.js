@@ -32,3 +32,24 @@ export function getGoogleOAuthUrl() {
 
 export const BACKEND_UNCONFIGURED_MESSAGE =
   "Authentication service is not configured for this deployment yet. Please set the VITE_API_URL environment variable to your deployed MediLens backend URL and redeploy.";
+
+/**
+ * Silent one-time wake-up ping for free-tier cloud hosts (e.g. Render) so the
+ * backend starts warming up while the visitor reads the landing/auth page.
+ */
+let wakeupSent = false;
+
+export function wakeBackend() {
+  if (wakeupSent || !API_BASE_URL || isLocalHost || typeof fetch !== "function") {
+    return;
+  }
+  wakeupSent = true;
+  fetch(`${API_BASE_URL}/health`, {
+    method: "GET",
+    mode: "cors",
+    cache: "no-store",
+  }).catch(() => {
+    // Allow a future retry if the first ping failed due to cold start
+    wakeupSent = false;
+  });
+}

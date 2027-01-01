@@ -1,10 +1,11 @@
-
 import os
+import time
 import logging
+import threading
 from uuid import UUID
 
-import psycopg2
 from psycopg2.extras import RealDictCursor, register_uuid
+from psycopg2.pool import ThreadedConnectionPool
 from pgvector import Vector
 from pgvector.psycopg2 import register_vector
 
@@ -13,35 +14,69 @@ from app.services.embedding_service import EmbeddingService
 logger = logging.getLogger(__name__)
 
 
-class RAGService:
-
-    @staticmethod
-    def get_connection():
-        password = os.getenv("DATABASE_PASSWORD")
-
-        if not password:
-            raise RuntimeError("DATABASE_PASSWORD is missing.")
-
-        connection = psycopg2.connect(
-            host=os.getenv("DATABASE_HOST", "localhost"),
-            port=os.getenv("DATABASE_PORT", "5432"),
-            dbname=os.getenv("DATABASE_NAME", "medilens_db"),
-            user=os.getenv("DATABASE_USER", "postgres"),
-            password=password
-        )
-
+class _VectorConnectionPool(ThreadedConnectionPool):
+    def _connect(self, key=None):
+        connection = super()._connect(key)
         register_uuid(conn_or_curs=connection)
         register_vector(connection)
-
         return connection
+
+
+class RAGService:
+
+    _pool = None
+    _pool_lock = threading.Lock()
+
+    @classmethod
+    def get_pool(cls) -> _VectorConnectionPool:
+        if cls._pool is None:
+            with cls._pool_lock:
+                if cls._pool is None:
+                    password = os.getenv("DATABASE_PASSWORD")
+                    if not password:
+                        raise RuntimeError("DATABASE_PASSWORD is missing.")
+
+                    min_conn = int(os.getenv("DATABASE_POOL_MIN", "1"))
+                    max_conn = int(os.getenv("DATABASE_POOL_MAX", "10"))
+
+                    cls._pool = _VectorConnectionPool(
+                        minconn=min_conn,
+                        maxconn=max_conn,
+                        host=os.getenv("DATABASE_HOST", "localhost"),
+                        port=os.getenv("DATABASE_PORT", "5432"),
+                        dbname=os.getenv("DATABASE_NAME", "medilens_db"),
+                        user=os.getenv("DATABASE_USER", "postgres"),
+                        password=password,
+                    )
+        return cls._pool
+
+    @classmethod
+    def get_connection(cls):
+        return cls.get_pool().getconn()
+
+    @classmethod
+    def release_connection(cls, connection, close: bool = False):
+        if connection is None:
+            return
+
+        if not connection.closed and not close:
+            try:
+                connection.rollback()
+            except Exception:
+                close = True
+
+        pool = cls._pool
+        if pool is not None:
+            pool.putconn(connection, close=close)
+        elif not connection.closed:
+            connection.close()
 
     @staticmethod
     def split_into_chunks(
         text: str,
         chunk_size: int = 1200,
-        overlap: int = 200
+        overlap: int = 200,
     ) -> list[str]:
-
         text = " ".join(text.split())
 
         if not text:
@@ -69,9 +104,9 @@ class RAGService:
         cls,
         report_id: UUID,
         user_id: UUID,
-        report_text: str
+        report_text: str,
     ) -> dict:
-
+        started = time.perf_counter()
         chunks = cls.split_into_chunks(report_text)
 
         if not chunks:
@@ -80,18 +115,14 @@ class RAGService:
         embeddings = EmbeddingService.generate_embeddings(chunks)
 
         if len(embeddings) != len(chunks):
-            raise ValueError(
-                "Embedding count does not match the number of chunks."
-            )
+            raise ValueError("Embedding count does not match the number of chunks.")
 
         connection = cls.get_connection()
 
         try:
             with connection:
                 with connection.cursor() as cursor:
-
-                    # Serialize indexing requests for this report/user pair.
-                    # The lock is automatically released when the transaction ends.
+                    # Serialize indexing requests per report/user pair within transaction
                     cursor.execute(
                         """
                         SELECT pg_advisory_xact_lock(
@@ -99,22 +130,19 @@ class RAGService:
                             hashtext(%s)
                         )
                         """,
-                        (str(report_id), str(user_id))
+                        (str(report_id), str(user_id)),
                     )
 
-                    # Replace existing chunks only after acquiring the lock.
                     cursor.execute(
                         """
                         DELETE FROM report_chunks
                         WHERE report_id = %s
                           AND user_id = %s
                         """,
-                        (report_id, user_id)
+                        (report_id, user_id),
                     )
 
-                    for index, (chunk, embedding) in enumerate(
-                        zip(chunks, embeddings)
-                    ):
+                    for index, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
                         cursor.execute(
                             """
                             INSERT INTO report_chunks
@@ -132,31 +160,30 @@ class RAGService:
                                 user_id,
                                 chunk,
                                 index,
-                                Vector(embedding)
-                            )
+                                Vector(embedding),
+                            ),
                         )
 
+            latency_ms = round((time.perf_counter() - started) * 1000, 1)
             logger.info(
-                "Report %s indexed successfully with %s chunks.",
+                "Report indexed successfully: report_id=%s chunks=%s latency_ms=%s",
                 report_id,
-                len(chunks)
+                len(chunks),
+                latency_ms,
             )
 
             return {
                 "report_id": str(report_id),
                 "chunks_created": len(chunks),
-                "message": "Report indexed successfully."
+                "message": "Report indexed successfully.",
             }
 
         except Exception:
-            logger.exception(
-                "Report ingestion failed for report_id=%s",
-                report_id
-            )
+            logger.exception("Report ingestion failed for report_id=%s", report_id)
             raise
 
         finally:
-            connection.close()
+            cls.release_connection(connection)
 
     @classmethod
     def retrieve_relevant_chunks(
@@ -164,18 +191,15 @@ class RAGService:
         report_id: UUID,
         user_id: UUID,
         question: str,
-        limit: int = 5
+        limit: int = 5,
     ) -> list[dict]:
-
+        started = time.perf_counter()
         query_embedding = EmbeddingService.generate_embedding(question)
 
         connection = cls.get_connection()
 
         try:
-            with connection.cursor(
-                cursor_factory=RealDictCursor
-            ) as cursor:
-
+            with connection.cursor(cursor_factory=RealDictCursor) as cursor:
                 cursor.execute(
                     """
                     SELECT
@@ -194,14 +218,20 @@ class RAGService:
                         report_id,
                         user_id,
                         Vector(query_embedding),
-                        limit
-                    )
+                        limit,
+                    ),
                 )
 
-                return [
-                    dict(row)
-                    for row in cursor.fetchall()
-                ]
+                rows = [dict(row) for row in cursor.fetchall()]
+
+            latency_ms = round((time.perf_counter() - started) * 1000, 1)
+            logger.info(
+                "RAG retrieval finished: report_id=%s results=%s latency_ms=%s",
+                report_id,
+                len(rows),
+                latency_ms,
+            )
+            return rows
 
         finally:
-            connection.close()
+            cls.release_connection(connection)

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 
 import {
   Alert,
   Box,
   Button,
+  CircularProgress,
   IconButton,
   InputAdornment,
   TextField,
@@ -22,6 +23,7 @@ import {
   BACKEND_UNCONFIGURED_MESSAGE,
   IS_BACKEND_CONFIGURED,
   getGoogleOAuthUrl,
+  wakeBackend,
 } from "../services/config";
 import { tokens } from "/theme";
 
@@ -46,6 +48,12 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [oauthRedirecting, setOauthRedirecting] = useState(false);
+
+  // Quietly wake Render free-tier backend on arrival
+  useEffect(() => {
+    wakeBackend();
+  }, []);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -107,6 +115,7 @@ export default function Register() {
       setError(BACKEND_UNCONFIGURED_MESSAGE);
       return;
     }
+    setOauthRedirecting(true);
     window.location.href = oauthUrl;
   };
 
@@ -422,8 +431,15 @@ export default function Register() {
               variant="outlined"
               fullWidth
               size="large"
+              disabled={oauthRedirecting || loading}
               onClick={handleGoogleRegister}
-              startIcon={<GoogleIcon />}
+              startIcon={
+                oauthRedirecting ? (
+                  <CircularProgress size={16} sx={{ color: tokens.teal }} />
+                ) : (
+                  <GoogleIcon />
+                )
+              }
               sx={{
                 py: 1.25,
                 borderColor: tokens.border,
@@ -432,7 +448,7 @@ export default function Register() {
                 "&:hover": { borderColor: tokens.teal, bgcolor: tokens.bg },
               }}
             >
-              Sign up with Google
+              {oauthRedirecting ? "Connecting to MediLens…" : "Sign up with Google"}
             </Button>
 
             <Typography

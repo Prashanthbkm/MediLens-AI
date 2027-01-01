@@ -23,6 +23,7 @@ import {
   BACKEND_UNCONFIGURED_MESSAGE,
   IS_BACKEND_CONFIGURED,
   getGoogleOAuthUrl,
+  wakeBackend,
 } from "../services/config";
 import { tokens } from "/theme";
 
@@ -49,6 +50,12 @@ export default function Login() {
   );
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
+  const [oauthRedirecting, setOauthRedirecting] = useState(false);
+
+  // Quietly wake Render free-tier backend on arrival
+  useEffect(() => {
+    wakeBackend();
+  }, []);
 
   // Handle token or error from Google OAuth redirect
   useEffect(() => {
@@ -115,6 +122,7 @@ export default function Login() {
       setError(BACKEND_UNCONFIGURED_MESSAGE);
       return;
     }
+    setOauthRedirecting(true);
     window.location.href = oauthUrl;
   };
 
@@ -400,8 +408,15 @@ export default function Login() {
                   variant="outlined"
                   fullWidth
                   size="large"
+                  disabled={oauthRedirecting || loading}
                   onClick={handleGoogleLogin}
-                  startIcon={<GoogleIcon />}
+                  startIcon={
+                    oauthRedirecting ? (
+                      <CircularProgress size={16} sx={{ color: tokens.teal }} />
+                    ) : (
+                      <GoogleIcon />
+                    )
+                  }
                   sx={{
                     py: 1.25,
                     borderColor: tokens.border,
@@ -410,7 +425,7 @@ export default function Login() {
                     "&:hover": { borderColor: tokens.teal, bgcolor: tokens.bg },
                   }}
                 >
-                  Sign in with Google
+                  {oauthRedirecting ? "Connecting to MediLens…" : "Sign in with Google"}
                 </Button>
 
                 <Typography

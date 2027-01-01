@@ -23,6 +23,9 @@ import {
   RefreshCw,
   Activity,
   MessageSquare,
+  Bot,
+  TrendingUp,
+  ArrowUpRight,
 } from "lucide-react";
 
 import {
@@ -687,6 +690,80 @@ export default function Dashboard() {
           </Button>
         </Stack>
       </Paper>
+
+      {/* ---------- Quick Actions Command Strip ---------- */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr 1fr", lg: "repeat(4, 1fr)" },
+          gap: 1.75,
+          mb: 3,
+        }}
+      >
+        {[
+          { label: "Upload Report", desc: "Add PDF lab report", icon: UploadCloud, path: "/upload", color: tokens.teal, tint: tokens.tealTint },
+          { label: "Ask AI Assistant", desc: "Grounded report chat", icon: Bot, path: "/chat", color: tokens.info, tint: tokens.infoTint },
+          { label: "My Reports", desc: "Browse & manage files", icon: FileText, path: "/reports", color: tokens.navy, tint: tokens.bgSubtle },
+          { label: "Health Trends", desc: "Compare values over time", icon: TrendingUp, path: "/trends", color: tokens.normal, tint: tokens.normalTint },
+        ].map((item) => {
+          const ActionIcon = item.icon;
+          return (
+            <Paper
+              key={item.path}
+              component="button"
+              type="button"
+              elevation={0}
+              onClick={() => navigate(item.path)}
+              className="hover-lift"
+              sx={{
+                p: 2,
+                borderRadius: 3.5,
+                border: `1px solid ${tokens.border}`,
+                bgcolor: tokens.surface,
+                cursor: "pointer",
+                textAlign: "left",
+                fontFamily: tokens.fontBody,
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                width: "100%",
+              }}
+            >
+              <Box
+                sx={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 2.25,
+                  bgcolor: item.tint,
+                  color: item.color,
+                  display: "grid",
+                  placeItems: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <ActionIcon size={18} />
+              </Box>
+              <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+                <Typography
+                  variant="body2"
+                  noWrap
+                  sx={{ fontWeight: 700, color: tokens.navyDeep, lineHeight: 1.25 }}
+                >
+                  {item.label}
+                </Typography>
+                <Typography
+                  variant="caption"
+                  noWrap
+                  sx={{ color: tokens.inkSoft, display: { xs: "none", sm: "block" } }}
+                >
+                  {item.desc}
+                </Typography>
+              </Box>
+              <ArrowUpRight size={15} color={tokens.inkFaint} style={{ flexShrink: 0 }} />
+            </Paper>
+          );
+        })}
+      </Box>
 
       {/* ---------- Summary cards ---------- */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
